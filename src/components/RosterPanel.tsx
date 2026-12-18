@@ -1,129 +1,146 @@
-import { Check, X as XIcon, CalendarOff, AlertTriangle } from 'lucide-react';
-import { Badge } from './Badge';
+import { useState } from 'react';
+import { Check, X as XIcon, CalendarOff, AlertTriangle, Lock } from 'lucide-react';
 import { displayName } from '../utils/students';
 import { formatTime } from '../utils/dates';
-import type { Student, AttendanceStatus } from '../types';
+import type { Student } from '../types';
+
+// 'yes' is here / expected, 'no' is the resting state of an unmarked student.
+export type RosterMark = 'yes' | 'excused' | 'no';
 
 export interface RosterPanelRow {
   student: Student;
-  status: AttendanceStatus;
-  check_in_timestamp: string | null;
+  mark: RosterMark;
+  check_in_timestamp?: string | null;
   notes: string;
 }
 
 interface RosterPanelProps {
   title?: string;
   rows: RosterPanelRow[];
+  // What is being marked ("attendance", "forecast") and the word for each mark.
+  subject: string;
+  markLabels: Record<RosterMark, string>;
+  reasonLabels: Record<'excused' | 'no', string>;
   onCycle: (studentId: string) => void;
   onNotesChange: (studentId: string, value: string) => void;
   emptyMessage?: string;
   locked?: boolean;
-  // Student IDs to call out as "said yes on the forecast, not here" —
-  // rendered with a distinct red treatment so it reads at a glance,
-  // separate from the routine present/excused/absent badges.
+  // Student IDs to call out as "said yes on the forecast, not here": the only
+  // red on the screen, so it reads at a glance.
   flaggedIds?: Set<string>;
 }
 
+const MARK_STYLE: Record<RosterMark, string> = {
+  yes: 'bg-accent text-accent-ink',
+  excused: 'bg-info text-accent-ink',
+  no: 'border border-edge bg-surface text-muted',
+};
+const MARK_ICON = { yes: Check, excused: CalendarOff, no: XIcon };
+const WORD_STYLE: Record<RosterMark, string> = { yes: 'text-accent', excused: 'text-info', no: 'text-muted' };
+
+// The register: one line per student, the whole line is the control.
+// Attendance and Forecast both mark people on it.
 export function RosterPanel({
   title,
   rows,
+  subject,
+  markLabels,
+  reasonLabels,
   onCycle,
   onNotesChange,
   emptyMessage = 'No students match',
   locked = false,
   flaggedIds,
 }: RosterPanelProps) {
+  // The reason field stays folded until it is asked for or has something in
+  // it; one under every unmarked student hid most of the roster.
+  const [reasonOpen, setReasonOpen] = useState<ReadonlySet<string>>(new Set());
+  const openReason = (id: string) => setReasonOpen((prev) => new Set(prev).add(id));
+
   return (
-    <div className="min-w-0 flex-1 space-y-3">
+    <section className="min-w-0 flex-1">
       {title && (
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-sm font-semibold text-ink-700">{title}</h3>
-          <span className="text-xs text-ink-400">{rows.length} students</span>
+        <div className="flex items-baseline justify-between px-1 pb-2">
+          <h2>{title}</h2>
+          <span className="text-sm text-muted">{rows.length} students</span>
         </div>
       )}
-      <div className="overflow-hidden rounded-card border border-ink-100 bg-white shadow-card">
+      <div className="panel overflow-hidden">
         {rows.length === 0 ? (
-          <div className="p-8 text-center text-sm text-ink-400">{emptyMessage}</div>
+          <p className="px-4 py-8 text-sm text-muted">{emptyMessage}</p>
         ) : (
-          <div className="divide-y divide-ink-100">
-            {rows.map((entry) => {
-              const needsReason = entry.status === 'absent' || entry.status === 'excused';
-              const isFlagged = flaggedIds?.has(entry.student.id) ?? false;
+          <ul className="rows">
+            {rows.map(({ student, mark, check_in_timestamp, notes }) => {
+              const name = displayName(student);
+              const flagged = flaggedIds?.has(student.id) ?? false;
+              const showReason = mark !== 'yes' && (!!notes || (!locked && reasonOpen.has(student.id)));
+              const Icon = MARK_ICON[mark];
               return (
-                <div
-                  key={entry.student.id}
-                  className={`px-4 py-3.5 transition-colors sm:px-6 sm:py-4 ${
-                    isFlagged ? 'bg-status-danger-soft' : 'hover:bg-ink-50/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <button
-                        onClick={() => onCycle(entry.student.id)}
-                        disabled={locked}
-                        className={`flex h-10 w-10 items-center justify-center rounded-full transition-all ${
-                          locked ? 'cursor-not-allowed opacity-60' : ''
-                        } ${
-                          entry.status === 'present'
-                            ? 'bg-status-success text-white shadow-sm'
-                            : entry.status === 'excused'
-                              ? 'bg-status-info text-white shadow-sm'
-                              : 'border-2 border-ink-200 text-ink-300 hover:border-ink-300'
-                        }`}
-                        aria-label={`Toggle attendance for ${displayName(entry.student)}`}
-                      >
-                        {entry.status === 'excused' ? (
-                          <CalendarOff className="h-4 w-4" />
-                        ) : entry.status !== 'absent' ? (
-                          <Check className="h-5 w-5" />
-                        ) : (
-                          <XIcon className="h-4 w-4" />
+                <li key={student.id} className={flagged ? 'bg-danger-soft' : undefined}>
+                  <div className="flex items-center pr-2">
+                    <button
+                      type="button"
+                      onClick={() => onCycle(student.id)}
+                      disabled={locked}
+                      aria-label={`Toggle ${subject} for ${name}, now ${markLabels[mark]}`}
+                      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left -outline-offset-2 transition-colors enabled:hover:bg-paper-2 enabled:active:bg-paper-3 disabled:cursor-not-allowed"
+                    >
+                      <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-pill ${MARK_STYLE[mark]}`}>
+                        <Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block font-medium leading-snug [word-break:keep-all] ${flagged ? 'text-danger' : 'text-ink'}`}>{name}</span>
+                        <span className="flex flex-wrap gap-x-3 text-sm leading-snug text-muted">
+                          {student.level && <span>{student.level}</span>}
+                          {check_in_timestamp && <span>Checked in {formatTime(check_in_timestamp)}</span>}
+                        </span>
+                        {flagged && (
+                          <span className="mt-0.5 flex items-center gap-1 text-sm font-medium leading-snug text-danger">
+                            <AlertTriangle className="h-3.5 w-3.5 flex-none" />
+                            Said yes on Forecast, no-show
+                          </span>
                         )}
-                      </button>
-                      <div>
-                        <p
-                          className={`text-sm font-medium ${
-                            isFlagged ? 'text-status-danger' : 'text-ink-800'
-                          }`}
+                      </span>
+                      <span className={`flex-none px-1 text-sm font-medium ${WORD_STYLE[mark]}`}>{markLabels[mark]}</span>
+                    </button>
+                    {locked ? (
+                      <Lock className="mx-2 h-4 w-4 flex-none text-muted" aria-hidden="true" />
+                    ) : (
+                      mark !== 'yes' &&
+                      !showReason && (
+                        <button
+                          type="button"
+                          onClick={() => openReason(student.id)}
+                          className="btn btn-quiet underline decoration-edge underline-offset-4"
+                          aria-label={`Add a reason for ${name}`}
                         >
-                          {displayName(entry.student)}
-                        </p>
-                        <div className="mt-0.5 flex items-center gap-2">
-                          {entry.student.level && <span className="text-xs text-ink-400">{entry.student.level}</span>}
-                          {entry.check_in_timestamp && (
-                            <span className="text-xs text-ink-400">Checked in {formatTime(entry.check_in_timestamp)}</span>
-                          )}
-                        </div>
-                        {isFlagged && (
-                          <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-status-danger">
-                            <AlertTriangle className="h-3 w-3" />
-                            Said yes on Forecast — no-show
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {entry.status === 'present' && <Badge variant="present">Present</Badge>}
-                      {entry.status === 'absent' && <Badge variant="absent">Absent</Badge>}
-                      {entry.status === 'excused' && <Badge variant="excused">Excused</Badge>}
-                    </div>
+                          Reason
+                        </button>
+                      )
+                    )}
                   </div>
-                  {needsReason && (
-                    <input
-                      type="text"
-                      value={entry.notes}
-                      onChange={(e) => onNotesChange(entry.student.id, e.target.value)}
-                      readOnly={locked}
-                      placeholder={entry.status === 'excused' ? 'Reason for excused (optional)' : 'Reason for absence (optional)'}
-                      className="mt-3 w-full rounded-card-sm border border-ink-200 bg-ink-50/50 px-3 py-1.5 text-xs text-ink-700 placeholder:text-ink-300 focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400 disabled:opacity-60"
-                    />
+                  {showReason && (
+                    <div className="px-3 pb-3 pl-[60px]">
+                      <input
+                        type="text"
+                        name={`reason-${student.id}`}
+                        autoFocus={!notes}
+                        value={notes}
+                        onFocus={() => openReason(student.id)}
+                        onChange={(e) => onNotesChange(student.id, e.target.value)}
+                        readOnly={locked}
+                        aria-label={`Reason for ${name}`}
+                        placeholder={reasonLabels[mark]}
+                        className="field"
+                      />
+                    </div>
                   )}
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </div>
-    </div>
+    </section>
   );
 }

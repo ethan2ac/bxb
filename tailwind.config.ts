@@ -1,70 +1,46 @@
 import type { Config } from 'tailwindcss';
 
+// Values live in src/tokens.css; this only gives them Tailwind names. They are
+// plain var() references, so opacity modifiers (bg-ink/30) do not work here:
+// add a named token instead.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        // Bold condensed display face for big numbers/headlines — reserved for
-        // moments that should read as a statement, not body copy.
-        display: ['Anton', 'Inter', 'sans-serif'],
-        // Uppercase micro-labels/metadata use mono so they read as "data",
-        // visually distinct from prose set in Inter.
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        sans: 'var(--font-body)',
+        display: 'var(--font-display)',
+      },
+      fontSize: {
+        lg: ['var(--text-lg)', '1.35'],
+        xl: ['var(--text-xl)', '1.2'],
+        '2xl': ['var(--text-2xl)', '1.1'],
+        '3xl': ['var(--text-3xl)', '1.05'],
       },
       colors: {
-        shell: {
-          bg: '#e8eaef',
-          surface: '#f7f5f2',
-          card: '#ffffff',
-          warm: '#faf8f5',
-        },
-        ink: {
-          900: '#1a1a1a',
-          800: '#2d2d2d',
-          700: '#3d3d3d',
-          600: '#555555',
-          500: '#717171',
-          400: '#9a9a9a',
-          300: '#c4c4c4',
-          200: '#e0dedb',
-          100: '#f0eeeb',
-          50: '#f7f5f2',
-        },
+        paper: { DEFAULT: 'var(--color-paper)', 2: 'var(--color-paper-2)', 3: 'var(--color-paper-3)' },
+        surface: 'var(--color-surface)',
+        ink: { DEFAULT: 'var(--color-ink)', 2: 'var(--color-ink-2)' },
+        muted: 'var(--color-muted)',
+        rule: 'var(--color-rule)',
+        edge: 'var(--color-edge)',
+        scrim: 'var(--color-scrim)',
         accent: {
-          yellow: '#e8c860',
-          'yellow-soft': '#fdf6e3',
-          'yellow-muted': '#f5edcf',
-          'yellow-text': '#6b5c10',
-          charcoal: '#2d2d2d',
-          dark: '#1a1a1a',
+          DEFAULT: 'var(--color-accent)',
+          deep: 'var(--color-accent-deep)',
+          soft: 'var(--color-accent-soft)',
+          ink: 'var(--color-accent-ink)',
         },
-        status: {
-          success: '#5a9a6b',
-          'success-soft': '#eef6f0',
-          danger: '#c25450',
-          'danger-soft': '#fdf0ef',
-          info: '#5a7fa8',
-          'info-soft': '#eef3f8',
-        },
+        info: { DEFAULT: 'var(--color-info)', soft: 'var(--color-info-soft)' },
+        danger: { DEFAULT: 'var(--color-error)', soft: 'var(--color-error-soft)' },
       },
-      borderRadius: {
-        'shell': '32px',
-        'card': '24px',
-        'card-sm': '16px',
-        'pill': '999px',
-      },
-      boxShadow: {
-        'shell': '0 8px 60px rgba(0,0,0,0.08)',
-        'card': '0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02)',
-        'card-hover': '0 4px 16px rgba(0,0,0,0.06)',
-        'pill': '0 1px 4px rgba(0,0,0,0.06)',
-        'dark-card': '0 2px 12px rgba(0,0,0,0.15)',
-      },
-      spacing: {
-        '18': '4.5rem',
-        '22': '5.5rem',
+      borderRadius: { card: 'var(--radius-card)', input: 'var(--radius-input)', pill: 'var(--radius-pill)' },
+      boxShadow: { overlay: 'var(--shadow-overlay)' },
+      zIndex: {
+        sticky: 'var(--z-sticky)',
+        nav: 'var(--z-sticky-nav)',
+        modal: 'var(--z-modal)',
+        toast: 'var(--z-toast)',
       },
     },
   },

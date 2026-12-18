@@ -39,34 +39,22 @@ export function LoginPage() {
     }
   };
 
-  const inputClass =
-    'mt-1.5 block w-full rounded-card-sm border border-ink-200 bg-ink-50/50 px-4 py-3 text-sm text-ink-800 shadow-sm placeholder:text-ink-300 focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400 transition-colors';
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-shell-surface p-4">
-      <div className="relative w-full max-w-md">
-        <div className="relative rounded-card border border-ink-200/70 bg-white p-8 shadow-shell sm:p-10">
-          <div className="mb-8">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 bg-accent-charcoal" />
-              <span className="font-display text-2xl tracking-tight text-ink-900">PYB</span>
-              <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400">Attendance</span>
-            </div>
-            <h1 className="mt-6 font-display text-4xl leading-[0.95] tracking-tight text-ink-900">
-              {mode === 'register' ? 'Create account' : 'Welcome back'}
-            </h1>
-            <p className="mt-2 text-sm text-ink-400">
-              {mode === 'register' ? 'Use the invite code from your team owner.' : 'Sign in to manage your program.'}
-            </p>
-          </div>
+    <div className="flex min-h-dvh items-center justify-center px-5 py-10">
+      <main className="w-full max-w-sm">
+        <p className="font-display text-lg font-bold tracking-tight">PYB Attendance</p>
+        <h1 className="mt-8">{mode === 'register' ? 'Create account' : 'Welcome back'}</h1>
+        <p className="mb-6 mt-2 text-muted">
+          {mode === 'register' ? 'Use the invite code from your team owner.' : 'Sign in to manage your program.'}
+        </p>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="rounded-card-sm bg-status-danger-soft px-4 py-3 text-sm text-status-danger">
+              <div role="alert" className="rounded-input bg-danger-soft px-4 py-3 text-sm text-danger">
                 {error}
               </div>
             )}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-ink-600">
+              <label htmlFor="email" className="field-label">
                 Username
               </label>
               <input
@@ -76,12 +64,12 @@ export function LoginPage() {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={inputClass}
+                className="field"
                 placeholder="admin"
               />
             </div>
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-ink-600">
+              <label htmlFor="password" className="field-label">
                 Password
               </label>
               <input
@@ -92,14 +80,14 @@ export function LoginPage() {
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={inputClass}
+                className="field"
               />
             </div>
             {mode === 'register' && (
               <>
                 <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-ink-600">
-                    Confirm Password
+                  <label htmlFor="confirmPassword" className="field-label">
+                    Confirm password
                   </label>
                   <input
                     id="confirmPassword"
@@ -109,12 +97,12 @@ export function LoginPage() {
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={inputClass}
+                    className="field"
                   />
                 </div>
                 <div>
-                  <label htmlFor="inviteCode" className="block text-sm font-medium text-ink-600">
-                    Invite Code
+                  <label htmlFor="inviteCode" className="field-label">
+                    Invite code
                   </label>
                   <input
                     id="inviteCode"
@@ -122,7 +110,7 @@ export function LoginPage() {
                     required
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    className={inputClass}
+                    className="field"
                     placeholder="Ask the site owner for this"
                   />
                 </div>
@@ -131,19 +119,19 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-pill bg-accent-charcoal px-6 py-3 text-sm font-medium text-white shadow-pill transition-all hover:bg-accent-dark disabled:opacity-50"
+              className="btn btn-primary w-full"
             >
-              {loading ? 'Please wait...' : mode === 'register' ? 'Create Account' : 'Sign In'}
+              {loading ? 'Please wait…' : mode === 'register' ? 'Create account' : 'Sign in'}
             </button>
           </form>
-          <p className="mt-6 text-center text-sm text-ink-400">
+          <p className="mt-6 text-sm text-muted">
             {mode === 'register' ? (
               <>
                 Already have an account?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="font-medium text-ink-700 hover:underline"
+                  className="font-medium text-ink underline"
                 >
                   Sign in
                 </button>
@@ -154,15 +142,14 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('register')}
-                  className="font-medium text-ink-700 hover:underline"
+                  className="font-medium text-ink underline"
                 >
                   Register
                 </button>
               </>
             )}
           </p>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }

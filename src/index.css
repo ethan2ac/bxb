@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 3/3, seed light-attendance-app-youth-94ca·368f7e4a·2026-12-18·r0) · redesign: full
+ * nav: kept (sidebar, phone tab bar) · signature: the register, one tappable line per student · states: loading, empty, full, error as toast · dose: white
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, a roster could be any list; made the whole name line the control and kept the no-show flag as the only red on the screen */
+/* Hallmark · dropped /schedule, /reports/occurrence, /students back links and their handlers as separate copies · each now renders once from PageHeader, SessionList, RosterPanel or Modal */
+/* Hallmark · dismissed F4 · one filled primary; secondary, danger and the segmented key are a surface fill, a destructive confirm and a selection */
+@import './tokens.css';
+@import './base.css' layer(base);
 
 @tailwind base;
 @tailwind components;
@@ -6,54 +13,73 @@
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.011em;
-    /* Proportional figures give "1" and "8" different widths, so any stat,
-       badge, or table column whose value changes digit count visibly shifts
-       its neighbors. Tabular figures give every digit the same width app-wide. */
+    /* Every count on screen changes live; tabular figures stop neighbours shifting. */
     font-variant-numeric: tabular-nums;
   }
+  /* A Chinese name never splits across lines; it wraps at the slash or space. */
+  h1, h2 { word-break: keep-all; }
+  /* Phones zoom the page when a focused field is under 16px. */
+  @media (pointer: coarse) {
+    input, select, textarea { font-size: 1rem !important; }
+  }
+}
 
-  body {
-    background: #f7f5f2;
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-input);
+    font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
+    transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 2px 0 var(--color-accent-deep); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--color-rule), 0 2px 0 var(--color-rule); }
+  .btn-quiet { padding: 0 var(--space-sm); color: var(--color-muted); }
+  .btn-danger { background: var(--color-error); color: var(--color-accent-ink); }
+  .btn-danger-quiet { padding: 0 var(--space-sm); color: var(--color-error); }
+  .btn-icon { width: 40px; padding: 0; flex: none; color: var(--color-muted); }
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) { background: var(--color-accent-deep); }
+    .btn-secondary:hover:not(:disabled), .btn-quiet:hover:not(:disabled), .btn-icon:hover:not(:disabled) { background: var(--color-paper-3); color: var(--color-ink); }
+    .btn-danger:hover:not(:disabled) { background: var(--color-error-deep); }
+    .btn-danger-quiet:hover:not(:disabled) { background: var(--color-error-soft); }
+  }
+
+  .field {
+    display: block; width: 100%; min-height: 40px; padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-edge); border-radius: var(--radius-input);
+    background: var(--color-surface); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.5;
+    outline: 2px solid transparent; outline-offset: -2px;
+  }
+  .field::placeholder { color: var(--color-muted); opacity: 1; }
+  .field:focus-visible { outline-color: var(--color-focus); }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  .field[type='search']::-webkit-search-cancel-button { display: none; }
+  .field-label { display: block; margin-bottom: var(--space-2xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+  .field-hint { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+  .check { width: 18px; height: 18px; flex: none; accent-color: var(--color-accent); }
+
+  .panel { border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-surface); }
+  .rows > * + * { border-top: 1px solid var(--color-rule); }
+
+  /* Pick one of a few views. */
+  .segmented { display: inline-flex; flex: none; padding: var(--space-2xs); border-radius: var(--radius-input); background: var(--color-paper-3); }
+  .segmented button { min-height: 34px; padding: 0 var(--space-sm); border-radius: 7px; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+  .segmented button[aria-pressed='true'] { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-key); }
+
+  /* Filter a list. */
+  .chip { display: inline-flex; flex: none; align-items: center; gap: var(--space-xs); min-height: 34px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-rule); background: var(--color-surface); }
+  .chip[aria-pressed='true'] { background: var(--color-accent-soft); color: var(--color-ink); box-shadow: none; }
+
+  @media (pointer: coarse) {
+    .btn, .field { min-height: 44px; }
+    .btn-icon { width: 44px; }
+    .segmented button, .chip { min-height: 40px; }
   }
 }
 
 @layer utilities {
-  .tracking-tight-lg {
-    letter-spacing: -0.025em;
-  }
-
-  /* Horizontal chip rows scroll by swipe/trackpad; a visible scrollbar under
-     them reads as broken UI. */
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Mono, uppercase, wide-tracked micro-label with a small square bullet —
-     used for section eyebrows and metadata so labels read as "data",
-     distinct from Inter prose. */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: theme('colors.ink.400');
-  }
-  .eyebrow::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    flex: none;
-    background: theme('colors.accent.charcoal');
-  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }

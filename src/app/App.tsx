@@ -28,7 +28,7 @@ export function App() {
 
   if (!initialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-shell-surface">
+      <div className="flex min-h-dvh items-center justify-center">
         <LoadingSpinner />
       </div>
     );

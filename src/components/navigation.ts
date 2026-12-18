@@ -27,8 +27,7 @@ export interface NavSection {
 // "Session" since live check-in is the highest-frequency, most time-pressured
 // action in the app; Schedule and Forecast are the prep work for that same
 // session. Students is roster upkeep. History and No Shows are reviewed
-// after the fact. Section labels double as the eyebrow on each page header,
-// so the sidebar and the page you land on use the same vocabulary.
+// after the fact.
 export const navSections: NavSection[] = [
   { label: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
   {
@@ -44,13 +43,13 @@ export const navSections: NavSection[] = [
     label: 'Insights',
     items: [
       { to: '/reports/weekly', label: 'History', icon: History },
-      { to: '/no-shows', label: 'No Shows', icon: UserX },
+      { to: '/no-shows', label: 'No shows', icon: UserX },
     ],
   },
 ];
 
 export const settingsEntry: NavEntry = { to: '/settings', label: 'Settings', icon: Settings };
-export const adminEntry: NavEntry = { to: '/admin/users', label: 'Manage Users', icon: ShieldCheck };
+export const adminEntry: NavEntry = { to: '/admin/users', label: 'Manage users', icon: ShieldCheck };
 
 // The four destinations that earn a slot in the phone tab bar — the rest
 // live behind "More". Attendance sits in the middle-left where the thumb

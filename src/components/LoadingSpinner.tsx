@@ -2,38 +2,39 @@ import { Loader2 } from 'lucide-react';
 
 export function LoadingSpinner({ className = '' }: { className?: string }) {
   return (
-    <div className={`flex items-center justify-center p-12 ${className}`}>
-      <Loader2 className="h-7 w-7 animate-spin text-ink-300" />
+    <div className={`flex items-center justify-center p-12 ${className}`} role="status" aria-label="Loading">
+      <Loader2 className="h-6 w-6 animate-spin text-muted motion-reduce:animate-none" />
     </div>
   );
 }
 
 function Bone({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-lg bg-ink-200/60 ${className}`} />;
+  return <div className={`animate-pulse rounded-input bg-paper-3 motion-reduce:animate-none ${className}`} />;
 }
 
-// Page-level loading placeholder shaped like a header plus a list — the
-// page reads as "almost there" instead of a lone spinner on a blank screen.
+export function ListSkeleton() {
+  return (
+    <div className="panel rows" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: 7 }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 px-4 py-3">
+          <Bone className="h-8 w-8 rounded-pill" />
+          <Bone className="h-4 w-40" />
+          <Bone className="ml-auto h-4 w-16" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Page-level loading placeholder shaped like a header plus a list.
 export function PageSkeleton() {
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="Loading">
+    <div className="space-y-6">
       <div>
-        <Bone className="h-3 w-20" />
-        <Bone className="mt-3 h-10 w-56" />
+        <Bone className="h-7 w-40" />
         <Bone className="mt-3 h-4 w-72 max-w-full" />
       </div>
-      <div className="overflow-hidden rounded-card border border-ink-100 bg-white">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-4 border-b border-ink-100 px-6 py-4 last:border-0">
-            <Bone className="h-9 w-9 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <Bone className="h-3.5 w-1/3" />
-              <Bone className="h-3 w-1/5" />
-            </div>
-            <Bone className="h-6 w-16 rounded-pill" />
-          </div>
-        ))}
-      </div>
+      <ListSkeleton />
     </div>
   );
 }

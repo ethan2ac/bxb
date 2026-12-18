@@ -8,9 +8,6 @@ import { LoadingSpinner, PageSkeleton } from '../components/LoadingSpinner';
 import { PageHeader } from '../components/PageHeader';
 import type { AppSettings, AuditLog } from '../types';
 
-const inputClass =
-  'mt-1.5 block w-full rounded-card-sm border border-ink-200 bg-ink-50/50 px-4 py-2.5 text-sm text-ink-800 shadow-sm focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400 transition-colors';
-
 const ACTION_LABELS: Record<string, string> = {
   create: 'created',
   update: 'updated',
@@ -61,32 +58,30 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Account" title="Settings" description="Configure your attendance program" />
+      <PageHeader title="Settings" description="Configure your attendance program" />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <div className="rounded-card border border-ink-100 bg-white p-5 shadow-card sm:p-8">
-            <h2 className="text-base font-semibold text-ink-800">Class Configuration</h2>
-            <div className="mt-6 space-y-5">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-16">
+        <div className="space-y-10">
+          <section>
+            <h2>Class configuration</h2>
+            <div className="mt-4 space-y-5">
               <div>
-                <label htmlFor="startTime" className="block text-xs font-medium uppercase tracking-wider text-ink-400">
-                  Default Class Start Time
+                <label htmlFor="startTime" className="field-label">
+                  Default class start time
                 </label>
                 <input
                   id="startTime"
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className={inputClass}
+                  className="field"
                 />
-                <p className="mt-1.5 text-xs text-ink-400">
-                  New events default to this start time.
-                </p>
+                <p className="field-hint">New events default to this start time.</p>
               </div>
 
               <div>
-                <label htmlFor="noShowThreshold" className="block text-xs font-medium uppercase tracking-wider text-ink-400">
-                  No-Show Threshold (sessions)
+                <label htmlFor="noShowThreshold" className="field-label">
+                  No-show threshold (sessions)
                 </label>
                 <input
                   id="noShowThreshold"
@@ -95,77 +90,63 @@ export function SettingsPage() {
                   max={20}
                   value={noShowThreshold}
                   onChange={(e) => setNoShowThreshold(parseInt(e.target.value, 10) || 3)}
-                  className={inputClass}
+                  className="field"
                 />
-                <p className="mt-1.5 text-xs text-ink-400">
-                  A student is flagged after this many consecutive absences (excused absences don't count)
+                <p className="field-hint">
+                  A student is flagged after this many consecutive absences (excused absences don’t count)
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-ink-400">Your Timezone</label>
-                <p className="mt-1.5 text-sm font-medium text-ink-700">{timezone}</p>
-                <p className="mt-1 text-xs text-ink-400">
-                  Detected from your browser. Timestamps are stored in UTC.
-                </p>
+                <p className="field-label">Your timezone</p>
+                <p>{timezone}</p>
+                <p className="field-hint">Detected from your browser. Timestamps are stored in UTC.</p>
               </div>
-            </div>
 
-            <div className="mt-8 border-t border-ink-100 pt-6">
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex items-center gap-2 rounded-pill bg-accent-charcoal px-6 py-2.5 text-sm font-medium text-white shadow-pill transition-all hover:bg-accent-dark disabled:opacity-50"
-              >
+              <button type="button" onClick={handleSave} disabled={saving} className="btn btn-primary">
                 <Save className="h-4 w-4" />
-                {saving ? 'Saving...' : 'Save Settings'}
+                {saving ? 'Saving…' : 'Save settings'}
               </button>
             </div>
-          </div>
+          </section>
 
-          <div className="rounded-card border border-ink-100 bg-white p-5 shadow-card sm:p-8">
-            <h2 className="text-base font-semibold text-ink-800">About</h2>
-            <div className="mt-4 space-y-2.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink-400">App</span>
-                <span className="font-medium text-ink-700">PYB Attendance</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-400">Version</span>
-                <span className="font-medium text-ink-700">1.0.0</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-400">Platform</span>
-                <span className="font-medium text-ink-700">Cloudflare Pages + D1</span>
-              </div>
-            </div>
-          </div>
+          <section>
+            <h2>About</h2>
+            <dl className="rows mt-3 border-y border-rule text-sm">
+              {[
+                ['App', 'PYB Attendance'],
+                ['Version', '1.0.0'],
+                ['Platform', 'Cloudflare Pages + D1'],
+              ].map(([term, value]) => (
+                <div key={term} className="flex justify-between py-2.5">
+                  <dt className="text-muted">{term}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
 
-        {/* Activity log */}
-        <div className="rounded-card border border-ink-100 bg-white shadow-card">
-          <div className="border-b border-ink-100 px-5 py-5 sm:px-7">
-            <h2 className="text-base font-semibold text-ink-800">Recent Activity</h2>
-          </div>
+        <section>
+          <h2>Recent activity</h2>
           {loadingLogs ? (
             <LoadingSpinner className="py-8" />
           ) : !logs || logs.length === 0 ? (
-            <div className="p-8 text-center text-sm text-ink-400">No activity recorded yet</div>
+            <p className="mt-3 text-sm text-muted">No activity recorded yet</p>
           ) : (
-            <div className="max-h-[560px] divide-y divide-ink-100 overflow-y-auto">
+            <ul className="rows mt-3 border-y border-rule">
               {logs.map((log) => (
-                <div key={log.id} className="px-5 py-3.5 text-sm sm:px-7">
-                  <p className="text-ink-700">
+                <li key={log.id} className="flex flex-col py-2.5 text-sm sm:flex-row sm:justify-between sm:gap-6">
+                  <p>
                     <span className="font-medium">{log.actor_name || 'System'}</span>{' '}
-                    {ACTION_LABELS[log.action] || log.action}{' '}
-                    <span className="font-medium">{log.entity_type}</span>
+                    {ACTION_LABELS[log.action] || log.action} <span className="font-medium">{log.entity_type}</span>
                   </p>
-                  <p className="mt-0.5 text-xs text-ink-400">{formatDateTime(log.created_at)}</p>
-                </div>
+                  <p className="flex-none text-muted">{formatDateTime(log.created_at)}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

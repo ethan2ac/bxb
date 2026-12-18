@@ -5,27 +5,29 @@ export interface StatCell {
   accent?: boolean;
 }
 
-// Hard-edged, bordered stat row (no rounded corners, no shadow) — a
-// deliberate contrast against the app's soft card style, reserved for
-// numbers meant to read as a scoreboard rather than a dashboard tile.
+// Sibling figures parted by hairlines, no boxes. Wraps two-up on a phone
+// when there are four.
 export function StatStrip({ cells }: { cells: StatCell[] }) {
+  const four = cells.length === 4;
   return (
-    <div
-      className="grid border-y border-ink-200"
-      style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}
+    <dl
+      className={`grid gap-y-4 border-y border-rule py-4 ${
+        four ? 'grid-cols-2 sm:grid-cols-4' : 'auto-cols-fr grid-flow-col'
+      }`}
     >
       {cells.map((cell, i) => (
-        <div key={cell.key} className={`px-4 py-5 sm:px-6 ${i > 0 ? 'border-l border-ink-200' : ''}`}>
-          <span
-            className={`block font-display text-3xl leading-none sm:text-4xl ${
-              cell.accent ? 'text-accent-charcoal' : 'text-ink-900'
-            }`}
-          >
+        <div
+          key={cell.key}
+          className={`flex flex-col-reverse justify-end px-4 ${
+            i === 0 ? 'pl-0' : four && i === 2 ? 'pl-0 sm:border-l sm:border-rule sm:pl-4' : 'border-l border-rule'
+          }`}
+        >
+          <dt className="mt-1 text-sm text-muted">{cell.label}</dt>
+          <dd className={`text-3xl font-medium proportional-nums tracking-tight ${cell.accent ? 'text-accent' : 'text-ink'}`}>
             {cell.value}
-          </span>
-          <span className="eyebrow mt-2">{cell.label}</span>
+          </dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }

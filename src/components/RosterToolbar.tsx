@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react';
+import { Bar } from './BarRow';
 
 export type SortBy = 'name' | 'level';
 
@@ -37,38 +38,39 @@ export function RosterToolbar<T extends string>({
   const pct = progress && progress.total > 0 ? Math.round((progress.value / progress.total) * 100) : 0;
 
   return (
-    <div className="sticky top-14 z-20 -mx-4 space-y-3 border-b border-ink-200/70 bg-shell-surface/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:top-0 lg:mx-0 lg:rounded-card-sm lg:border lg:bg-white/95 lg:px-4 lg:shadow-card">
+    <div className="sticky top-14 z-sticky -mx-4 space-y-2 border-b border-rule bg-paper px-4 py-2 sm:-mx-6 sm:px-6 lg:top-0 lg:mx-0 lg:px-0">
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="search"
+            name="student-search"
+            autoComplete="off"
+            aria-label="Search students"
             placeholder="Search students"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="h-10 w-full rounded-lg border border-ink-200 bg-white pl-10 pr-9 text-sm text-ink-700 placeholder:text-ink-300 focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400 [&::-webkit-search-cancel-button]:hidden"
+            className="field pl-9 pr-11"
           />
           {search && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-300 hover:bg-ink-100 hover:text-ink-600"
+              className="btn btn-icon absolute right-0 top-0"
               aria-label="Clear search"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
-        <div className="flex h-10 flex-none items-center rounded-lg border border-ink-200 bg-white p-0.5" role="group" aria-label="Sort by">
+        <div className="segmented" role="group" aria-label="Sort by">
           {(['level', 'name'] as SortBy[]).map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => onSortByChange(option)}
               aria-pressed={sortBy === option}
-              className={`h-full rounded-md px-3 text-xs font-medium capitalize transition-colors ${
-                sortBy === option ? 'bg-ink-100 text-ink-900' : 'text-ink-400 hover:text-ink-700'
-              }`}
+              className="capitalize"
             >
               {option}
             </button>
@@ -76,38 +78,32 @@ export function RosterToolbar<T extends string>({
         </div>
       </div>
 
-      <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-        {statusOptions.map((opt) => {
-          const active = statusFilter === opt.value;
-          return (
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-none md:px-0">
+          {statusOptions.map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => onStatusFilterChange(opt.value)}
-              aria-pressed={active}
-              className={`flex flex-none items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-medium transition-colors ${
-                active ? 'bg-accent-charcoal text-white' : 'border border-ink-200 bg-white text-ink-500 hover:bg-ink-50'
-              }`}
+              aria-pressed={statusFilter === opt.value}
+              className="chip"
             >
               {opt.label}
-              {opt.count !== undefined && (
-                <span className={`tabular-nums ${active ? 'text-white/70' : 'text-ink-300'}`}>{opt.count}</span>
-              )}
+              {opt.count !== undefined && <span className="font-normal">{opt.count}</span>}
             </button>
-          );
-        })}
-      </div>
-
-      {progress && (
-        <div className="flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100">
-            <div className="h-full rounded-full bg-status-success transition-[width] duration-300" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="flex-none font-mono text-[11px] font-medium uppercase tracking-wider text-ink-500">
-            <span className="text-ink-900">{progress.value}</span>/{progress.total} {progress.label}
-          </span>
+          ))}
         </div>
-      )}
+
+        {/* On a phone the chips already carry the same counts, still pinned. */}
+        {progress && (
+          <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex">
+            <Bar pct={pct} />
+            <span className="flex-none text-sm text-muted">
+              <span className="font-medium text-ink">{progress.value}</span> of {progress.total} {progress.label}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

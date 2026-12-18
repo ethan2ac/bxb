@@ -17,6 +17,11 @@ export function formatTime(isoStr: string): string {
   return format(new Date(isoStr), 'h:mm a');
 }
 
+// "09:30" (how events store a start time) as "9:30 AM".
+export function formatTimeOfDay(time: string): string {
+  return format(parse(time, 'HH:mm', new Date()), 'h:mm a');
+}
+
 export function getSundaysBetween(startDate: Date, endDate: Date): string[] {
   const sundays: string[] = [];
   let current = isSunday(startDate) ? startDate : nextSunday(startDate);

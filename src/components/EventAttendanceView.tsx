@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { Lock, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api';
 import { useUiStore } from '../store/ui';
-import { LoadingSpinner } from './LoadingSpinner';
-import { RosterPanel } from './RosterPanel';
+import { ListSkeleton } from './LoadingSpinner';
+import { PageHeader } from './PageHeader';
+import { RosterPanel, type RosterMark } from './RosterPanel';
+import { RosterSummary } from './RosterSummary';
 import { GroupSummaryTable } from './GroupSummaryTable';
 import { RosterToolbar, type SortBy } from './RosterToolbar';
-import { formatDate, getTodayDateString } from '../utils/dates';
+import { formatDate, formatTimeOfDay, getTodayDateString } from '../utils/dates';
 import { displayName, levelSortIndex } from '../utils/students';
 import type {
   Student,
@@ -30,6 +32,10 @@ const STATUS_OPTIONS: { value: AttendanceStatus | 'all'; label: string }[] = [
   { value: 'excused', label: 'Excused' },
   { value: 'absent', label: 'Absent' },
 ];
+
+const MARKS: Record<AttendanceStatus, RosterMark> = { present: 'yes', excused: 'excused', absent: 'no' };
+const MARK_LABELS = { yes: 'Present', excused: 'Excused', no: 'Absent' };
+const REASON_LABELS = { excused: 'Reason for excused (optional)', no: 'Reason for absence (optional)' };
 
 // A "said yes but not here" flag is only meaningful once the class has
 // actually begun — before start time, no-show is just wrong.
@@ -250,7 +256,7 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
       ? [jdyForecastStats]
       : [byForecastStats];
 
-  if (loading || !event) return <LoadingSpinner />;
+  if (loading || !event) return <ListSkeleton />;
 
   // Once an event's date has passed, this view becomes read-only — corrections
   // go through the Amend action on the event's History page instead, which
@@ -259,34 +265,83 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
 
   const statusCount = (status: AttendanceStatus) => roster.filter((e) => e.status === status).length;
   const hereCount = statusCount('present');
+  const filtering = !!search || statusFilter !== 'all';
+
+  const panelProps = {
+    subject: 'attendance',
+    markLabels: MARK_LABELS,
+    reasonLabels: REASON_LABELS,
+    onCycle: cycleStatus,
+    onNotesChange: handleNotesChange,
+    locked: isPast,
+    flaggedIds: noShowIds,
+  };
+  const toRows = (entries: RosterEntry[]) => entries.map((e) => ({ ...e, mark: MARKS[e.status] }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {showHeader && (
-        <div>
-          <span className="eyebrow">Session</span>
-          <h1 className="mt-2 font-display text-[2.5rem] leading-[0.95] tracking-tight text-ink-900 sm:text-5xl">
-            {event.name}
-          </h1>
-          <p className="mt-2 text-sm text-ink-400 sm:text-[15px]">{formatDate(event.event_date)}</p>
-        </div>
+        <PageHeader
+          back={{ label: 'Schedule', to: '/schedule' }}
+          title={event.name}
+          description={formatDate(event.event_date)}
+        />
       )}
 
       {isPast && (
-        <div className="flex items-center gap-3 rounded-card border border-ink-100 bg-ink-50 px-5 py-4 text-sm text-ink-600">
-          <Lock className="h-4 w-4 flex-shrink-0 text-ink-400" />
-          <span>
+        <div className="flex items-start gap-3 rounded-card bg-paper-3 px-4 py-3 text-sm text-ink-2">
+          <Lock className="mt-0.5 h-4 w-4 flex-none" />
+          <p className="max-w-[65ch]">
             This event has already happened, so attendance here is locked.{' '}
-            <Link to={`/reports/occurrence/event/${event.id}`} className="font-medium text-ink-800 underline underline-offset-2">
+            <Link to={`/reports/occurrence/event/${event.id}`} className="font-medium text-ink underline">
               Go to its History page
             </Link>{' '}
-            to amend a student's record — amendments require a reason.
-          </span>
+            to amend a student’s record. Amendments require a reason.
+          </p>
         </div>
       )}
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1 space-y-4">
+      <div className="flex flex-col gap-2 xl:flex-row xl:items-start xl:gap-8">
+        <RosterSummary
+          headline={[
+            { label: 'Here', value: hereCount },
+            { label: 'Not here', value: roster.length - hereCount },
+          ]}
+        >
+          <div>
+            <h3>Attendance</h3>
+            <p className="mb-3 mt-1 text-sm text-muted">Live, as attendance is taken</p>
+            <GroupSummaryTable
+              caption="Attendance by group"
+              groupLabels={groupLabels}
+              rows={[
+                { key: 'here', label: 'Here', emphasize: true, values: summaryStats.map((s) => s.here) },
+                { key: 'not-here', label: 'Not here', values: summaryStats.map((s) => s.notHere) },
+                { key: 'total', label: 'Total students', values: summaryStats.map((s) => s.total) },
+              ]}
+            />
+          </div>
+          <div>
+            <h3>Forecast</h3>
+            <p className="mb-3 mt-1 text-sm text-muted">Who was expected, from the Forecast page</p>
+            <GroupSummaryTable
+              caption="Forecast by group"
+              groupLabels={groupLabels}
+              rows={[
+                { key: 'expected', label: 'Expected', values: forecastSummaryStats.map((s) => s.expected) },
+                { key: 'excused', label: 'Excused', values: forecastSummaryStats.map((s) => s.excused) },
+                { key: 'not-expected', label: 'Not expected', values: forecastSummaryStats.map((s) => s.notExpected) },
+                { key: 'enrolled', label: 'Enrolled', values: forecastSummaryStats.map((s) => s.total) },
+              ]}
+            />
+          </div>
+          <dl className="flex justify-between border-t border-rule pt-4 text-sm">
+            <dt className="text-muted">Start time</dt>
+            <dd className="font-medium">{formatTimeOfDay(event.start_time)}</dd>
+          </dl>
+        </RosterSummary>
+
+        <div className="min-w-0 flex-1 space-y-3">
           <RosterToolbar
             search={search}
             onSearchChange={setSearch}
@@ -301,118 +356,38 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
             progress={{ value: hereCount, total: roster.length, label: 'here' }}
           />
           {!isPast && (
-            <p className="text-xs text-ink-400">
-              Tap a circle to cycle absent → present → excused. Saves automatically.
-            </p>
+            <p className="text-sm text-muted">Tap a name for present, again for excused, again for absent. Saves automatically.</p>
           )}
           {noShowIds.size > 0 && (
-            <p className="flex items-center gap-1.5 rounded-lg bg-status-danger-soft px-3 py-2 text-xs font-medium text-status-danger">
-              <AlertTriangle className="h-3.5 w-3.5 flex-none" />
+            <p role="status" className="flex items-center gap-2 rounded-input bg-danger-soft px-3 py-2 text-sm font-medium text-danger">
+              <AlertTriangle className="h-4 w-4 flex-none" />
               {noShowIds.size} {noShowIds.size === 1 ? 'student' : 'students'} said yes on the Forecast but{' '}
-              {noShowIds.size === 1 ? "hasn't" : "haven't"} shown up.
+              {noShowIds.size === 1 ? 'hasn’t' : 'haven’t'} shown up.
             </p>
           )}
 
           {isBoth ? (
-            <div className="flex flex-col gap-5 md:flex-row">
+            <div className="flex flex-col gap-6 md:flex-row md:items-start">
               <RosterPanel
                 title="BY"
-                rows={byRoster}
-                onCycle={cycleStatus}
-                onNotesChange={handleNotesChange}
-                locked={isPast}
-                flaggedIds={noShowIds}
-                emptyMessage={search || statusFilter !== 'all' ? 'No BY students match' : 'No BY students in this event'}
+                rows={toRows(byRoster)}
+                emptyMessage={filtering ? 'No BY students match' : 'No BY students in this event'}
+                {...panelProps}
               />
               <RosterPanel
                 title="JDY"
-                rows={jdyRoster}
-                onCycle={cycleStatus}
-                onNotesChange={handleNotesChange}
-                locked={isPast}
-                flaggedIds={noShowIds}
-                emptyMessage={search || statusFilter !== 'all' ? 'No JDY students match' : 'No JDY students in this event'}
+                rows={toRows(jdyRoster)}
+                emptyMessage={filtering ? 'No JDY students match' : 'No JDY students in this event'}
+                {...panelProps}
               />
             </div>
           ) : (
             <RosterPanel
-              rows={filteredRoster}
-              onCycle={cycleStatus}
-              onNotesChange={handleNotesChange}
-              locked={isPast}
-              flaggedIds={noShowIds}
-              emptyMessage={search || statusFilter !== 'all' ? 'No students match' : "No students in this event's group"}
+              rows={toRows(filteredRoster)}
+              emptyMessage={filtering ? 'No students match' : 'No students in this event’s group'}
+              {...panelProps}
             />
           )}
-        </div>
-
-        <div className="w-full space-y-5 lg:w-72">
-          <div className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-            <h3 className="text-sm font-semibold text-ink-700">Forecast Summary</h3>
-            <p className="mt-0.5 text-xs text-ink-400">Who was expected, from the Forecast page</p>
-            <div className="mt-4">
-              <GroupSummaryTable
-                groupLabels={groupLabels}
-                rows={[
-                  { key: 'enrolled', label: 'Enrolled', values: forecastSummaryStats.map((s) => s.total) },
-                  {
-                    key: 'expected',
-                    label: 'Expected',
-                    dotClassName: 'bg-status-success',
-                    values: forecastSummaryStats.map((s) => s.expected),
-                  },
-                  {
-                    key: 'excused',
-                    label: 'Excused',
-                    dotClassName: 'bg-status-info',
-                    values: forecastSummaryStats.map((s) => s.excused),
-                  },
-                  {
-                    key: 'not-expected',
-                    label: 'Not Expected',
-                    dotClassName: 'bg-status-danger/60',
-                    values: forecastSummaryStats.map((s) => s.notExpected),
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-            <h3 className="text-sm font-semibold text-ink-700">Actual Attendance Summary</h3>
-            <p className="mt-0.5 text-xs text-ink-400">Live, as attendance is taken below</p>
-            <div className="mt-4">
-              <GroupSummaryTable
-                groupLabels={groupLabels}
-                rows={[
-                  { key: 'total', label: 'Total Students', values: summaryStats.map((s) => s.total) },
-                  {
-                    key: 'here',
-                    label: 'Here',
-                    dotClassName: 'bg-status-success',
-                    emphasize: true,
-                    values: summaryStats.map((s) => s.here),
-                  },
-                  {
-                    key: 'not-here',
-                    label: 'Not Here',
-                    dotClassName: 'bg-status-danger/60',
-                    values: summaryStats.map((s) => s.notHere),
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-            <h3 className="text-sm font-semibold text-ink-700">Event Details</h3>
-            <div className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink-400">Start time</span>
-                <span className="font-medium text-ink-700">{event.start_time}</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

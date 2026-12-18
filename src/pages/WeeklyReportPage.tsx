@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
-import { LoadingSpinner } from '../components/LoadingSpinner';
+import { ListSkeleton } from '../components/LoadingSpinner';
 import { PageHeader } from '../components/PageHeader';
+import { SessionList } from '../components/SessionList';
 import { EmptyState } from '../components/EmptyState';
 import { formatDate } from '../utils/dates';
 import type { WeeklyReport, UpcomingForecast } from '../types';
@@ -28,15 +29,12 @@ export function WeeklyReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Insights"
         title="History"
         description={
           view === 'attendance' ? 'Past events and their recorded attendance' : 'Upcoming events and expected attendance'
         }
       />
-      {/* Underline tabs (GitHub/Stripe style) — a view switch within one
-          page, distinct from the filled chips used for filtering a list. */}
-      <div className="flex gap-6 border-b border-ink-200" role="tablist">
+      <div className="flex gap-6 border-b border-rule" role="tablist">
         {(
           [
             ['attendance', 'Past attendance'],
@@ -45,11 +43,12 @@ export function WeeklyReportPage() {
         ).map(([key, label]) => (
           <button
             key={key}
+            type="button"
             role="tab"
             aria-selected={view === key}
             onClick={() => setView(key)}
-            className={`-mb-px border-b-2 pb-3 text-sm font-medium transition-colors ${
-              view === key ? 'border-accent-charcoal text-ink-900' : 'border-transparent text-ink-400 hover:text-ink-700'
+            className={`-mb-px min-h-11 border-b-2 text-sm font-medium transition-colors ${
+              view === key ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             {label}
@@ -57,63 +56,14 @@ export function WeeklyReportPage() {
         ))}
       </div>
 
-      {loading && <LoadingSpinner />}
+      {loading && <ListSkeleton />}
 
       {!loading && view === 'attendance' && (
         <>
           {!weeks || weeks.length === 0 ? (
             <EmptyState title="No past events" description="Take attendance on an event to see it here" />
           ) : (
-            <div className="overflow-hidden rounded-card border border-ink-100 bg-white shadow-card">
-              <div className="divide-y divide-ink-100">
-                {weeks.map((week) => (
-                  <Link
-                    key={week.occurrence_id}
-                    to={`/reports/occurrence/${week.occurrence_type}/${week.occurrence_id}`}
-                    className="flex items-center justify-between px-7 py-5 transition-colors hover:bg-ink-50/50"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-ink-800">
-                        {formatDate(week.occurrence_date)}
-                        {week.occurrence_name && (
-                          <span className="ml-2 text-xs font-normal text-ink-400">{week.occurrence_name}</span>
-                        )}
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-400">
-                        {week.present}/{week.enrolled} attended
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="hidden items-center gap-4 text-sm sm:flex">
-                        <span className="w-24 whitespace-nowrap text-status-success font-medium">
-                          {week.present} present
-                        </span>
-                        <span
-                          className={`w-24 whitespace-nowrap font-medium ${week.excused > 0 ? 'text-status-info' : 'text-ink-300'}`}
-                        >
-                          {week.excused} excused
-                        </span>
-                        <span className="w-24 whitespace-nowrap text-status-danger font-medium">
-                          {week.absent} absent
-                        </span>
-                      </div>
-                      <span
-                        className={`min-w-[3rem] text-right text-sm font-bold ${
-                          week.attendance_rate >= 80
-                            ? 'text-status-success'
-                            : week.attendance_rate >= 60
-                              ? 'text-accent-yellow-text'
-                              : 'text-status-danger'
-                        }`}
-                      >
-                        {week.attendance_rate}%
-                      </span>
-                      <ChevronRight className="h-4 w-4 flex-shrink-0 text-ink-300" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <SessionList sessions={weeks} />
           )}
         </>
       )}
@@ -126,36 +76,31 @@ export function WeeklyReportPage() {
               description="Schedule an event to start forecasting expected attendance"
             />
           ) : (
-            <div className="overflow-hidden rounded-card border border-ink-100 bg-white shadow-card">
-              <div className="divide-y divide-ink-100">
-                {upcoming.map((event) => (
+            <ul className="panel rows overflow-hidden">
+              {upcoming.map((event) => (
+                <li key={event.id}>
                   <Link
-                    key={event.id}
                     to={`/forecast/${event.id}`}
-                    className="flex items-center justify-between px-7 py-5 transition-colors hover:bg-ink-50/50"
+                    className="flex min-h-14 items-center gap-4 px-4 py-2 -outline-offset-2 transition-colors hover:bg-paper-2"
                   >
-                    <div>
-                      <p className="text-sm font-medium text-ink-800">
-                        {formatDate(event.event_date)}
-                        <span className="ml-2 text-xs font-normal text-ink-400">{event.name}</span>
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-400">{scopeLabel(event.group_scope)}</p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      {event.excused > 0 && (
-                        <span className="hidden text-sm font-medium text-status-info sm:inline">
-                          {event.excused} excused
-                        </span>
-                      )}
-                      <span className="min-w-[6rem] text-right text-sm font-bold text-status-success">
-                        Expected {event.expected}/{event.enrolled}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-ink">{event.name}</span>
+                      <span className="flex gap-x-3 text-sm text-muted">
+                        <span>{formatDate(event.event_date)}</span>
+                        <span>{scopeLabel(event.group_scope)}</span>
                       </span>
-                      <ChevronRight className="h-4 w-4 flex-shrink-0 text-ink-300" />
-                    </div>
+                    </span>
+                    {event.excused > 0 && (
+                      <span className="hidden flex-none text-sm text-muted sm:inline">{event.excused} excused</span>
+                    )}
+                    <span className="flex-none text-right text-sm font-medium text-ink">
+                      Expected {event.expected}/{event.enrolled}
+                    </span>
+                    <ChevronRight className="h-4 w-4 flex-none text-muted" />
                   </Link>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           )}
         </>
       )}

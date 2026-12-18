@@ -1,7 +1,8 @@
-import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { Outlet, Link, NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Search, LogOut, MoreHorizontal, X } from 'lucide-react';
+import { Search, LogOut, MoreHorizontal } from 'lucide-react';
 import { ToastContainer } from './Toast';
+import { Modal } from './Modal';
 import { CommandPalette } from './CommandPalette';
 import { useAuthStore } from '../store/auth';
 import { navSections, mobileTabs, settingsEntry, adminEntry, allPages, type NavEntry } from './navigation';
@@ -24,20 +25,35 @@ function SidebarLink({ item }: { item: NavEntry }) {
       to={item.to}
       end={item.end}
       className={({ isActive }) =>
-        `group flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors ${
-          isActive ? 'bg-white text-ink-900 shadow-card' : 'text-ink-500 hover:bg-ink-100 hover:text-ink-800'
+        `flex min-h-9 items-center gap-3 rounded-input px-3 text-sm font-medium transition-colors ${
+          isActive ? 'bg-accent-soft text-ink' : 'text-muted hover:bg-paper-3 hover:text-ink'
         }`
       }
     >
-      {({ isActive }) => (
-        <>
-          <item.icon className={`h-4 w-4 flex-none ${isActive ? 'text-ink-900' : 'text-ink-400 group-hover:text-ink-600'}`} />
-          {item.label}
-        </>
-      )}
+      <item.icon className="h-4 w-4 flex-none" />
+      {item.label}
     </NavLink>
   );
 }
+
+function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <Link to="/" aria-label="PYB Attendance, home" className={`font-display font-bold tracking-tight text-ink ${className}`}>
+      PYB Attendance
+    </Link>
+  );
+}
+
+function UserAvatar({ name }: { name: string | undefined }) {
+  return (
+    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-pill bg-paper-3 text-xs font-medium text-ink-2">
+      {initials(name)}
+    </span>
+  );
+}
+
+const tabClass = (active: boolean) =>
+  `flex flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? 'text-ink' : 'text-muted'}`;
 
 export function Layout() {
   const { user, logout } = useAuthStore();
@@ -72,35 +88,29 @@ export function Layout() {
   const moreActive = moreItems.some((i) => location.pathname.startsWith(i.to));
 
   return (
-    <div className="min-h-screen bg-shell-surface">
-      {/* ── Desktop sidebar ───────────────────────────────────────────── */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-ink-200/70 bg-shell-surface lg:flex">
-        <div className="flex h-16 items-center gap-2 px-6">
-          <span className="h-2.5 w-2.5 flex-none bg-accent-charcoal" />
-          <span className="font-display text-xl tracking-tight text-ink-900">PYB</span>
-          <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-400">Attendance</span>
+    <div className="min-h-dvh">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-nav hidden w-60 flex-col border-r border-rule bg-paper-2 lg:flex">
+        <div className="flex h-16 flex-none items-center px-6">
+          <Wordmark className="text-lg" />
         </div>
 
-        <div className="px-4">
+        <div className="px-3">
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex w-full items-center gap-2.5 rounded-lg border border-ink-200 bg-white px-3 py-2 text-left text-[13px] text-ink-400 shadow-card transition-colors hover:border-ink-300"
+            className="flex min-h-10 w-full items-center gap-3 rounded-input border border-edge bg-surface px-3 text-left text-sm text-muted transition-colors hover:text-ink"
           >
-            <Search className="h-3.5 w-3.5" />
+            <Search className="h-4 w-4 flex-none" />
             <span className="flex-1">Search…</span>
-            <kbd className="rounded border border-ink-200 px-1.5 font-mono text-[10px] text-ink-400">
-              {IS_MAC ? '⌘' : 'Ctrl'} K
-            </kbd>
+            <kbd className="font-sans text-xs">{IS_MAC ? '⌘' : 'Ctrl'}&nbsp;K</kbd>
           </button>
         </div>
 
-        <nav className="mt-4 flex-1 space-y-6 overflow-y-auto px-4 pb-4" aria-label="Main">
+        <nav className="mt-5 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Main">
           {navSections.map((section) => (
             <div key={section.label}>
-              <p className="px-3 pb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-400">
-                {section.label}
-              </p>
+              <p className="px-3 pb-1 text-xs text-muted">{section.label}</p>
               <div className="space-y-0.5">
                 {section.items.map((item) => (
                   <SidebarLink key={item.to} item={item} />
@@ -110,152 +120,91 @@ export function Layout() {
           ))}
         </nav>
 
-        <div className="space-y-0.5 border-t border-ink-200/70 px-4 py-4">
+        <div className="space-y-0.5 border-t border-rule px-3 py-3">
           {isOwner && <SidebarLink item={adminEntry} />}
           <SidebarLink item={settingsEntry} />
-          <div className="mt-3 flex items-center gap-3 rounded-lg px-3 py-2">
-            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-accent-charcoal text-xs font-semibold text-white">
-              {initials(user?.name)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-ink-800">{user?.name}</p>
-              <p className="font-mono text-[10px] uppercase tracking-wider text-ink-400">{user?.role}</p>
+          <div className="flex items-center gap-3 pl-2 pt-2">
+            <UserAvatar name={user?.name} />
+            <div className="min-w-0 flex-1 text-sm leading-tight">
+              <p className="truncate font-medium text-ink">{user?.name}</p>
+              <p className="capitalize text-muted">{user?.role}</p>
             </div>
-            <button
-              onClick={logout}
-              className="rounded-md p-1.5 text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-700"
-              aria-label="Log out"
-              title="Log out"
-            >
+            <button type="button" onClick={logout} className="btn btn-icon" aria-label="Log out" title="Log out">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
       </aside>
 
-      {/* ── Mobile top bar ────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-200/70 bg-shell-surface/90 px-4 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 bg-accent-charcoal" />
-          <span className="font-display text-lg tracking-tight text-ink-900">PYB</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setPaletteOpen(true)}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100"
-          aria-label="Search"
-        >
-          <Search className="h-[18px] w-[18px]" />
+      {/* Phone top bar */}
+      <header className="sticky top-0 z-nav flex h-14 items-center justify-between border-b border-rule bg-paper pl-4 pr-2 lg:hidden">
+        <Wordmark className="text-base" />
+        <button type="button" onClick={() => setPaletteOpen(true)} className="btn btn-icon" aria-label="Search">
+          <Search className="h-5 w-5" />
         </button>
       </header>
 
-      {/* ── Page content ──────────────────────────────────────────────── */}
-      <div className="lg:pl-64">
-        <main className="mx-auto w-full max-w-[1240px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-14 lg:pt-10">
+      <div className="lg:pl-60">
+        <main className="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">
           <Outlet />
         </main>
       </div>
 
-      {/* ── Mobile bottom tab bar ─────────────────────────────────────── */}
+      {/* Phone tab bar */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200/70 bg-white/95 backdrop-blur-md lg:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="fixed inset-x-0 bottom-0 z-nav border-t border-rule bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Main"
       >
         <div className="grid h-16 grid-cols-5">
           {mobileTabs.map((tab) => (
-            <NavLink
-              key={tab.to}
-              to={tab.to}
-              end={tab.end}
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium transition-colors ${
-                  isActive ? 'text-ink-900' : 'text-ink-400'
-                }`
-              }
-            >
+            <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => tabClass(isActive)}>
               {({ isActive }) => (
                 <>
-                  <span
-                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                      isActive ? 'bg-ink-100' : ''
-                    }`}
-                  >
-                    <tab.icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.25 : 1.75} />
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-pill ${isActive ? 'bg-accent-soft' : ''}`}>
+                    <tab.icon className="h-5 w-5" />
                   </span>
                   {tab.label}
                 </>
               )}
             </NavLink>
           ))}
-          <button
-            type="button"
-            onClick={() => setMoreOpen(true)}
-            className={`flex flex-col items-center justify-center gap-1 text-[10.5px] font-medium ${
-              moreActive ? 'text-ink-900' : 'text-ink-400'
-            }`}
-          >
-            <span className={`flex h-7 w-12 items-center justify-center rounded-full ${moreActive ? 'bg-ink-100' : ''}`}>
-              <MoreHorizontal className="h-[19px] w-[19px]" />
+          <button type="button" onClick={() => setMoreOpen(true)} className={tabClass(moreActive)}>
+            <span className={`flex h-7 w-12 items-center justify-center rounded-pill ${moreActive ? 'bg-accent-soft' : ''}`}>
+              <MoreHorizontal className="h-5 w-5" />
             </span>
             More
           </button>
         </div>
       </nav>
 
-      {/* ── Mobile "More" sheet ───────────────────────────────────────── */}
-      {moreOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-ink-900/30" onClick={() => setMoreOpen(false)} aria-hidden="true" />
-          <div
-            className="absolute inset-x-0 bottom-0 rounded-t-card bg-white px-4 pt-3 shadow-shell"
-            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}
-            role="dialog"
-            aria-label="More"
-          >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-200" />
-            <div className="mb-2 flex items-center justify-between px-2">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-charcoal text-xs font-semibold text-white">
-                  {initials(user?.name)}
-                </span>
-                <div>
-                  <p className="text-sm font-medium text-ink-800">{user?.name}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-ink-400">{user?.role}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setMoreOpen(false)}
-                className="rounded-full p-2 text-ink-400 hover:bg-ink-100"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="divide-y divide-ink-100 border-y border-ink-100">
-              {moreItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-2 py-3.5 text-[15px] font-medium ${isActive ? 'text-ink-900' : 'text-ink-600'}`
-                  }
-                >
-                  <item.icon className="h-[18px] w-[18px] text-ink-400" />
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-            <button
-              onClick={logout}
-              className="mt-2 flex w-full items-center gap-3 px-2 py-3.5 text-[15px] font-medium text-status-danger"
-            >
-              <LogOut className="h-[18px] w-[18px]" />
-              Log out
-            </button>
+      {/* Everything the tab bar has no room for */}
+      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
+        <div className="flex items-center gap-3 pb-4">
+          <UserAvatar name={user?.name} />
+          <div className="text-sm leading-tight">
+            <p className="font-medium">{user?.name}</p>
+            <p className="capitalize text-muted">{user?.role}</p>
           </div>
         </div>
-      )}
+        <div className="rows border-y border-rule">
+          {moreItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `flex min-h-[52px] items-center gap-3 font-medium ${isActive ? 'text-accent' : 'text-ink-2'}`
+              }
+            >
+              <item.icon className="h-5 w-5 flex-none" />
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+        <button type="button" onClick={logout} className="flex min-h-[52px] w-full items-center gap-3 font-medium text-danger">
+          <LogOut className="h-5 w-5" />
+          Log out
+        </button>
+      </Modal>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} pages={allPages(isOwner)} />
       <ToastContainer />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { UserX, ChevronRight, AlertTriangle } from 'lucide-react';
+import { UserX, ChevronRight } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
 import { PageSkeleton } from '../components/LoadingSpinner';
 import { PageHeader } from '../components/PageHeader';
@@ -31,71 +31,48 @@ export function NoShowsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Insights"
-        title="No Shows"
+        title="No shows"
         description={`Students with more than ${threshold} consecutive absences`}
         actions={<GroupToggle value={group} onChange={setGroup} />}
       />
 
       {!noShows || noShows.length === 0 ? (
         <EmptyState
-          icon={<UserX className="h-10 w-10" />}
+          icon={<UserX className="h-8 w-8" />}
           title="No flagged students"
           description={`All active students have attended within the last ${threshold} sessions`}
         />
       ) : (
-        <>
-          {/* Alert banner */}
-          <div className="flex items-center gap-4 rounded-card bg-accent-charcoal p-6 shadow-dark-card">
-            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-accent-yellow/20">
-              <AlertTriangle className="h-5 w-5 text-accent-yellow" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">
-                {noShows.length} student{noShows.length !== 1 ? 's' : ''} require attention
-              </p>
-              <p className="mt-0.5 text-xs text-ink-400">
-                These students have missed more than {threshold} consecutive Sunday sessions.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section>
+          <h2 className="mb-3 max-w-none">
+            {noShows.length} {noShows.length === 1 ? 'student requires' : 'students require'} attention
+          </h2>
+          <ul className="panel rows overflow-hidden">
             {noShows.map((student) => (
-              <div
-                key={student.id}
-                className="rounded-card border border-ink-100 bg-white p-6 shadow-card transition-shadow hover:shadow-card-hover"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-status-danger-soft text-sm font-bold text-status-danger">
-                      {nameInitials(student.name)}
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-ink-800">{student.name}</h3>
-                      <p className="mt-1 text-sm font-medium text-status-danger">
-                        {student.consecutive_absences} consecutive absences
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-400">
-                        Last attended:{' '}
-                        {student.last_attended_date
-                          ? formatDate(student.last_attended_date)
-                          : 'Never'}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    to={`/students/${student.id}`}
-                    className="flex items-center gap-1 rounded-pill border border-ink-200 bg-white px-4 py-2 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50"
-                  >
-                    Details
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
+              <li key={student.id}>
+                <Link
+                  to={`/students/${student.id}`}
+                  className="flex min-h-16 items-center gap-3 px-4 py-2 -outline-offset-2 transition-colors hover:bg-paper-2"
+                >
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-pill bg-paper-3 text-xs font-medium text-ink-2">
+                    {nameInitials(student.name)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-ink">{student.name}</span>
+                    <span className="flex flex-wrap gap-x-3 text-sm text-muted">
+                      <span className="font-medium text-danger">{student.consecutive_absences} consecutive absences</span>
+                      <span>
+                        Last attended: {student.last_attended_date ? formatDate(student.last_attended_date) : 'Never'}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="hidden flex-none text-sm font-medium text-ink-2 sm:inline">Details</span>
+                  <ChevronRight className="h-4 w-4 flex-none text-muted" />
+                </Link>
+              </li>
             ))}
-          </div>
-        </>
+          </ul>
+        </section>
       )}
     </div>
   );

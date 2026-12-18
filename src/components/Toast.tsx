@@ -7,10 +7,10 @@ const icons = {
   info: Info,
 };
 
-const styles = {
-  success: 'bg-white text-status-success border-status-success/20',
-  error: 'bg-white text-status-danger border-status-danger/20',
-  info: 'bg-white text-ink-700 border-ink-200',
+const iconColor = {
+  success: 'text-accent',
+  error: 'text-danger',
+  info: 'text-muted',
 };
 
 export function ToastContainer() {
@@ -19,25 +19,20 @@ export function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    // Above the phone tab bar on mobile (centered, like iOS/Android
-    // snackbars); bottom-right on desktop.
-    <div className="fixed inset-x-4 bottom-24 z-[70] flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end">
+    // Above the phone tab bar on mobile; bottom-right on desktop.
+    <div className="fixed inset-x-4 bottom-24 z-toast flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end">
       {toasts.map((toast) => {
         const Icon = icons[toast.type];
         return (
           <div
             key={toast.id}
-            role="status"
-            className={`flex w-full max-w-sm items-center gap-3 rounded-card-sm border px-5 py-3.5 shadow-shell ${styles[toast.type]}`}
+            role={toast.type === 'error' ? 'alert' : 'status'}
+            className="flex w-full max-w-sm items-center gap-3 rounded-card bg-surface py-2 pl-4 pr-2 text-ink shadow-overlay"
           >
-            <Icon className="h-5 w-5 flex-shrink-0" />
-            <span className="text-sm font-medium">{toast.message}</span>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="ml-2 rounded-full p-1 hover:bg-ink-100"
-              aria-label="Dismiss"
-            >
-              <X className="h-3.5 w-3.5" />
+            <Icon className={`h-5 w-5 flex-none ${iconColor[toast.type]}`} />
+            <span className="min-w-0 flex-1 text-sm font-medium">{toast.message}</span>
+            <button type="button" onClick={() => removeToast(toast.id)} className="btn btn-icon" aria-label="Dismiss">
+              <X className="h-4 w-4" />
             </button>
           </div>
         );

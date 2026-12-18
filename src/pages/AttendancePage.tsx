@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarOff, ArrowRight } from 'lucide-react';
+import { CalendarOff } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
 import { PageSkeleton } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
@@ -34,8 +34,8 @@ export function AttendancePage() {
   if (loading) return <PageSkeleton />;
 
   return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Session" title="Attendance" description={activeEvent ? undefined : 'No upcoming events yet'} />
+    <div className="space-y-4">
+      <PageHeader title="Attendance" description={activeEvent ? undefined : 'No upcoming events yet'} />
 
       {upcomingEvents.length > 0 && (
         <EventPicker events={upcomingEvents} selectedId={activeEventId} onSelect={setSelectedEventId} />
@@ -45,13 +45,13 @@ export function AttendancePage() {
         <EmptyState
           icon={<CalendarOff className="h-10 w-10" />}
           title="No event scheduled"
-          description="There's nothing upcoming on the schedule yet."
+          description="There’s nothing upcoming on the schedule yet."
           action={
             <Link
               to="/schedule"
-              className="flex items-center gap-2 rounded-pill bg-accent-charcoal px-5 py-2.5 text-sm font-medium text-white shadow-pill transition-colors hover:bg-accent-dark"
+              className="btn btn-primary"
             >
-              Create an event <ArrowRight className="h-4 w-4" />
+              Create an event
             </Link>
           }
         />

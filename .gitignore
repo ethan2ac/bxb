@@ -21,6 +21,9 @@ dist/
 sql/seed.sql
 sql/import-2026-history.sql
 
+# Hallmark design-run records and screenshots
+.hallmark/
+
 # Temp files
 cookies.txt
 

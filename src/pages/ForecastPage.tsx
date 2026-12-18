@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Check, X as XIcon, CalendarOff, CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApi } from '../hooks/useApi';
 import { useUiStore } from '../store/ui';
-import { LoadingSpinner, PageSkeleton } from '../components/LoadingSpinner';
+import { ListSkeleton, PageSkeleton } from '../components/LoadingSpinner';
 import { EmptyState } from '../components/EmptyState';
 import { EventPicker } from '../components/EventPicker';
 import { GroupSummaryTable } from '../components/GroupSummaryTable';
 import { RosterToolbar, type SortBy } from '../components/RosterToolbar';
+import { RosterPanel, type RosterMark } from '../components/RosterPanel';
+import { RosterSummary } from '../components/RosterSummary';
 import { PageHeader } from '../components/PageHeader';
 import { getTodayDateString } from '../utils/dates';
 import { displayName, levelSortIndex } from '../utils/students';
@@ -24,84 +26,12 @@ const STATUS_OPTIONS: { value: ForecastExpectation | 'all'; label: string }[] = 
   { value: 'all', label: 'All' },
   { value: 'yes', label: 'Expected' },
   { value: 'excused', label: 'Excused' },
-  { value: 'no', label: 'Not Expected' },
+  { value: 'no', label: 'Not expected' },
 ];
 
-function ForecastRosterList({
-  title,
-  rows,
-  onCycle,
-  onNotesChange,
-  emptyMessage = 'No students match',
-}: {
-  title?: string;
-  rows: RosterEntry[];
-  onCycle: (studentId: string) => void;
-  onNotesChange: (studentId: string, value: string) => void;
-  emptyMessage?: string;
-}) {
-  return (
-    <div className="min-w-0 flex-1 space-y-3">
-      {title && (
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-sm font-semibold text-ink-700">{title}</h3>
-          <span className="text-xs text-ink-400">{rows.length} students</span>
-        </div>
-      )}
-      <div className="overflow-hidden rounded-card border border-ink-100 bg-white shadow-card">
-        {rows.length === 0 ? (
-          <div className="p-8 text-center text-sm text-ink-400">{emptyMessage}</div>
-        ) : (
-          <div className="divide-y divide-ink-100">
-            {rows.map((entry) => {
-              const needsReason = entry.expected === 'no' || entry.expected === 'excused';
-              return (
-                <div key={entry.student.id} className="px-4 py-3.5 transition-colors hover:bg-ink-50/50 sm:px-6 sm:py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <button
-                        onClick={() => onCycle(entry.student.id)}
-                        className={`flex h-10 w-10 items-center justify-center rounded-full transition-all ${
-                          entry.expected === 'yes'
-                            ? 'bg-status-success text-white shadow-sm'
-                            : entry.expected === 'excused'
-                              ? 'bg-status-info text-white shadow-sm'
-                              : 'border-2 border-ink-200 text-ink-300 hover:border-ink-300'
-                        }`}
-                        aria-label={`Toggle forecast for ${displayName(entry.student)}`}
-                      >
-                        {entry.expected === 'yes' ? (
-                          <Check className="h-5 w-5" />
-                        ) : entry.expected === 'excused' ? (
-                          <CalendarOff className="h-4 w-4" />
-                        ) : (
-                          <XIcon className="h-4 w-4" />
-                        )}
-                      </button>
-                      <div>
-                        <p className="text-sm font-medium text-ink-800">{displayName(entry.student)}</p>
-                        {entry.student.level && <p className="mt-0.5 text-xs text-ink-400">{entry.student.level}</p>}
-                      </div>
-                    </div>
-                  </div>
-                  {needsReason && (
-                    <input
-                      type="text"
-                      value={entry.notes}
-                      onChange={(e) => onNotesChange(entry.student.id, e.target.value)}
-                      placeholder={entry.expected === 'excused' ? 'Reason for excused (optional)' : 'Reason not expected (optional)'}
-                      className="mt-3 w-full rounded-card-sm border border-ink-200 bg-ink-50/50 px-3 py-1.5 text-xs text-ink-700 placeholder:text-ink-300 focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400"
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+const MARKS: Record<ForecastExpectation, RosterMark> = { yes: 'yes', excused: 'excused', no: 'no' };
+const MARK_LABELS = { yes: 'Expected', excused: 'Excused', no: 'Not expected' };
+const REASON_LABELS = { excused: 'Reason for excused (optional)', no: 'Reason not expected (optional)' };
 
 export function ForecastPage() {
   const { eventId: routeEventId } = useParams<{ eventId?: string }>();
@@ -250,12 +180,22 @@ export function ForecastPage() {
   const summaryStats = isBoth ? [byStats, jdyStats] : selectedEvent?.group_scope === 'JDY' ? [jdyStats] : [byStats];
   const expectedCount = roster.filter((e) => e.expected === 'yes').length;
 
+  const filtering = !!search || statusFilter !== 'all';
+
+  const panelProps = {
+    subject: 'forecast',
+    markLabels: MARK_LABELS,
+    reasonLabels: REASON_LABELS,
+    onCycle: cycleExpected,
+    onNotesChange: handleNotesChange,
+  };
+  const toRows = (entries: RosterEntry[]) => entries.map((e) => ({ ...e, mark: MARKS[e.expected] }));
+
   if (loadingEvents) return <PageSkeleton />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        eyebrow="Session"
         title="Forecast"
         description={selectedEvent ? undefined : 'Plan expected attendance ahead of an event'}
       />
@@ -271,101 +211,91 @@ export function ForecastPage() {
         />
       )}
 
-      {loading && <LoadingSpinner />}
+      {loading && <ListSkeleton />}
 
       {eventId && !loading && (
-        <>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-            <div className="min-w-0 flex-1 space-y-4">
-              <RosterToolbar
-                search={search}
-                onSearchChange={setSearch}
-                sortBy={sortBy}
-                onSortByChange={setSortBy}
-                statusFilter={statusFilter}
-                onStatusFilterChange={setStatusFilter}
-                statusOptions={STATUS_OPTIONS.map((opt) => ({
-                  ...opt,
-                  count: opt.value === 'all' ? roster.length : roster.filter((e) => e.expected === opt.value).length,
-                }))}
-                progress={{ value: expectedCount, total: roster.length, label: 'expected' }}
-              />
-              <p className="text-xs text-ink-400">
-                Tap a circle to cycle not expected → expected → excused. Saves automatically.
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-start xl:gap-8">
+          <RosterSummary
+            headline={[
+              { label: 'Expected', value: expectedCount },
+              { label: 'Enrolled', value: roster.length },
+            ]}
+          >
+            <div>
+              <h3>Expected headcount</h3>
+              <p className="mt-2 text-sm text-muted">
+                <span className="block text-3xl font-medium proportional-nums text-accent">{expectedCount}</span>
+                of {roster.length} enrolled
               </p>
-
-              {isBoth ? (
-                <div className="flex flex-col gap-5 md:flex-row">
-                  <ForecastRosterList
-                    title="BY"
-                    rows={byRoster}
-                    onCycle={cycleExpected}
-                    onNotesChange={handleNotesChange}
-                    emptyMessage={search || statusFilter !== 'all' ? 'No BY students match' : 'No BY students enrolled'}
-                  />
-                  <ForecastRosterList
-                    title="JDY"
-                    rows={jdyRoster}
-                    onCycle={cycleExpected}
-                    onNotesChange={handleNotesChange}
-                    emptyMessage={search || statusFilter !== 'all' ? 'No JDY students match' : 'No JDY students enrolled'}
-                  />
-                </div>
-              ) : (
-                <ForecastRosterList
-                  rows={filteredRoster}
-                  onCycle={cycleExpected}
-                  onNotesChange={handleNotesChange}
-                  emptyMessage={search || statusFilter !== 'all' ? 'No students match' : 'No students enrolled'}
-                />
-              )}
             </div>
+            <GroupSummaryTable
+              caption="Forecast by group"
+              groupLabels={groupLabels}
+              rows={[
+                { key: 'expected', label: 'Expected', emphasize: true, values: summaryStats.map((s) => s.expected) },
+                { key: 'excused', label: 'Excused', values: summaryStats.map((s) => s.excused) },
+                { key: 'enrolled', label: 'Enrolled', values: summaryStats.map((s) => s.total) },
+              ]}
+            />
+          </RosterSummary>
 
-            <div className="w-full space-y-5 lg:w-72">
-              <div className="rounded-card border border-ink-100 bg-white p-6 shadow-card">
-                <h3 className="text-sm font-semibold text-ink-700">Expected Headcount</h3>
-                <p className="mt-4 text-4xl font-bold tracking-tight-lg text-status-success">{expectedCount}</p>
-                <p className="mt-1 text-xs text-ink-400">of {roster.length} enrolled</p>
-                <div className="mt-5 border-t border-ink-100 pt-5">
-                  <GroupSummaryTable
-                    groupLabels={groupLabels}
-                    rows={[
-                      {
-                        key: 'expected',
-                        label: 'Expected',
-                        dotClassName: 'bg-status-success',
-                        emphasize: true,
-                        values: summaryStats.map((s) => s.expected),
-                      },
-                      {
-                        key: 'excused',
-                        label: 'Excused',
-                        dotClassName: 'bg-status-info',
-                        values: summaryStats.map((s) => s.excused),
-                      },
-                      { key: 'enrolled', label: 'Enrolled', values: summaryStats.map((s) => s.total) },
-                    ]}
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-2 rounded-pill border border-ink-100 bg-white px-6 py-3 text-sm font-medium text-ink-400 shadow-card">
+          <div className="min-w-0 flex-1 space-y-3">
+            <RosterToolbar
+              search={search}
+              onSearchChange={setSearch}
+              sortBy={sortBy}
+              onSortByChange={setSortBy}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              statusOptions={STATUS_OPTIONS.map((opt) => ({
+                ...opt,
+                count: opt.value === 'all' ? roster.length : roster.filter((e) => e.expected === opt.value).length,
+              }))}
+              progress={{ value: expectedCount, total: roster.length, label: 'expected' }}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-muted">
+              <p>Tap a name for expected, again for excused, again for not expected.</p>
+              <p role="status" className={`flex items-center gap-1.5 ${saveStatus === 'error' ? 'font-medium text-danger' : ''}`}>
                 {saveStatus === 'saving' ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving...
+                    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+                    Saving…
                   </>
                 ) : saveStatus === 'error' ? (
-                  'Failed to save — retry by changing a value'
+                  'Failed to save. Retry by changing a value.'
                 ) : (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-status-success" />
+                    <CheckCircle2 className="h-4 w-4 text-accent" />
                     {saveStatus === 'saved' ? 'All changes saved' : 'Changes save automatically'}
                   </>
                 )}
-              </div>
+              </p>
             </div>
+
+            {isBoth ? (
+              <div className="flex flex-col gap-6 md:flex-row md:items-start">
+                <RosterPanel
+                  title="BY"
+                  rows={toRows(byRoster)}
+                  emptyMessage={filtering ? 'No BY students match' : 'No BY students enrolled'}
+                  {...panelProps}
+                />
+                <RosterPanel
+                  title="JDY"
+                  rows={toRows(jdyRoster)}
+                  emptyMessage={filtering ? 'No JDY students match' : 'No JDY students enrolled'}
+                  {...panelProps}
+                />
+              </div>
+            ) : (
+              <RosterPanel
+                rows={toRows(filteredRoster)}
+                emptyMessage={filtering ? 'No students match' : 'No students enrolled'}
+                {...panelProps}
+              />
+            )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

@@ -1,11 +1,12 @@
+// Absent is the resting state, so it stays quiet; red is kept for a no-show.
 const variants = {
-  present: 'bg-status-success-soft text-status-success',
-  absent: 'bg-status-danger-soft text-status-danger',
-  excused: 'bg-status-info-soft text-status-info',
-  active: 'bg-status-info-soft text-status-info',
-  archived: 'bg-ink-100 text-ink-500',
-  BY: 'bg-accent-charcoal/10 text-ink-700',
-  JDY: 'bg-status-info-soft text-status-info',
+  present: 'bg-accent-soft text-ink',
+  absent: 'bg-paper-3 text-ink-2',
+  excused: 'bg-info-soft text-info',
+  active: 'bg-accent-soft text-ink',
+  archived: 'bg-paper-3 text-muted',
+  BY: 'bg-paper-3 text-ink-2',
+  JDY: 'bg-info-soft text-info',
 } as const;
 
 interface BadgeProps {
@@ -17,7 +18,7 @@ interface BadgeProps {
 export function Badge({ variant, children, className = '' }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-medium ${variants[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-0.5 text-xs font-medium ${variants[variant]} ${className}`}
     >
       {children}
     </span>

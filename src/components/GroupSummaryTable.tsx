@@ -1,66 +1,55 @@
 export interface GroupSummaryRow {
   key: string;
   label: string;
-  dotClassName?: string;
   values: number[];
   emphasize?: boolean;
 }
 
 interface GroupSummaryTableProps {
+  caption: string;
   groupLabels: string[];
   rows: GroupSummaryRow[];
 }
 
-export function GroupSummaryTable({ groupLabels, rows }: GroupSummaryTableProps) {
+export function GroupSummaryTable({ caption, groupLabels, rows }: GroupSummaryTableProps) {
   const showTotal = groupLabels.length > 1;
+  const head = 'whitespace-nowrap pb-2 pl-3 text-right font-medium text-muted';
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr>
-            <th className="pb-2 text-left text-xs font-medium uppercase tracking-wider text-ink-400"></th>
-            {groupLabels.map((g) => (
-              <th key={g} className="pb-2 pl-3 text-right text-xs font-medium uppercase tracking-wider text-ink-400">
-                {g}
-              </th>
+    <table className="w-full text-sm">
+      <caption className="visually-hidden">{caption}</caption>
+      <thead>
+        <tr>
+          <td />
+          {groupLabels.map((g) => (
+            <th key={g} scope="col" className={head}>
+              {g}
+            </th>
+          ))}
+          {showTotal && (
+            <th scope="col" className={head}>
+              Total
+            </th>
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.key} className={`border-t border-rule ${row.emphasize ? 'font-medium text-accent' : ''}`}>
+            <th scope="row" className={`py-2 text-left ${row.emphasize ? 'font-medium' : 'font-normal text-ink-2'}`}>
+              {row.label}
+            </th>
+            {row.values.map((v, i) => (
+              <td key={groupLabels[i]} className="py-2 pl-3 text-right">
+                {v}
+              </td>
             ))}
             {showTotal && (
-              <th className="pb-2 pl-3 text-right text-xs font-semibold uppercase tracking-wider text-ink-500">
-                Total
-              </th>
+              <td className="py-2 pl-3 text-right font-medium">{row.values.reduce((a, b) => a + b, 0)}</td>
             )}
           </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const total = row.values.reduce((a, b) => a + b, 0);
-            return (
-              <tr key={row.key} className="border-t border-ink-100">
-                <td className="py-2">
-                  <span className="inline-flex items-center gap-1.5 text-ink-500">
-                    {row.dotClassName && <span className={`h-2 w-2 rounded-full ${row.dotClassName}`} />}
-                    {row.label}
-                  </span>
-                </td>
-                {row.values.map((v, i) => (
-                  <td
-                    key={i}
-                    className={`py-2 pl-3 text-right font-semibold ${row.emphasize ? 'text-status-success' : 'text-ink-700'}`}
-                  >
-                    {v}
-                  </td>
-                ))}
-                {showTotal && (
-                  <td className={`py-2 pl-3 text-right font-bold ${row.emphasize ? 'text-status-success' : 'text-ink-900'}`}>
-                    {total}
-                  </td>
-                )}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }

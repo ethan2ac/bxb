@@ -7,12 +7,10 @@ import { useUiStore } from '../store/ui';
 import { useAuthStore } from '../store/auth';
 import { PageSkeleton } from '../components/LoadingSpinner';
 import { PageHeader } from '../components/PageHeader';
+import { Badge } from '../components/Badge';
 import { Modal } from '../components/Modal';
 import { formatDateTime } from '../utils/dates';
 import type { TeamUser } from '../types';
-
-const inputClass =
-  'mt-1.5 block w-full rounded-card-sm border border-ink-200 bg-ink-50/50 px-4 py-2.5 text-sm text-ink-800 shadow-sm focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400 transition-colors';
 
 export function AdminUsersPage() {
   const { addToast } = useUiStore();
@@ -62,92 +60,80 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Account"
-        title="Manage Users"
-        description="Only your account can see this page. Teammates create their own login from the Login screen's Register link using the invite code you share with them."
+        title="Manage users"
+        description="Only your account can see this page. Teammates create their own login from the Login screen’s Register link using the invite code you share with them."
       />
 
-      <div className="overflow-hidden rounded-card border border-ink-100 bg-white shadow-card">
-        <div className="divide-y divide-ink-100">
-          {users?.map((u) => (
-            <div
-              key={u.id}
-              className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-ink-800">{u.name}</span>
-                  {u.role === 'owner' && (
-                    <span className="flex items-center gap-1 rounded-pill bg-accent-yellow-soft px-2.5 py-0.5 text-xs font-medium text-accent-yellow-text">
-                      <ShieldCheck className="h-3 w-3" />
-                      Owner
-                    </span>
-                  )}
-                </div>
-                <p className="mt-0.5 text-xs text-ink-400">
-                  Joined {formatDateTime(u.created_at)}
-                </p>
-              </div>
-              {u.role !== 'owner' && (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => { setResettingUser(u); setNewPassword(''); }}
-                    className="flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-700"
-                  >
-                    <KeyRound className="h-3 w-3" />
-                    Reset Password
-                  </button>
-                  <button
-                    onClick={() => setRemovingUser(u)}
-                    className="flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-medium text-status-danger transition-colors hover:bg-status-danger-soft"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                    Remove
-                  </button>
-                </div>
-              )}
+      <ul className="panel rows overflow-hidden">
+        {users?.map((u) => (
+          <li key={u.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div>
+              <p className="flex items-center gap-2 font-medium">
+                {u.name}
+                {u.role === 'owner' && (
+                  <Badge variant="active">
+                    <ShieldCheck className="h-3 w-3" />
+                    Owner
+                  </Badge>
+                )}
+              </p>
+              <p className="text-sm text-muted">Joined {formatDateTime(u.created_at)}</p>
             </div>
-          ))}
-        </div>
-      </div>
+            {u.role !== 'owner' && (
+              <div className="-ml-3 flex items-center sm:ml-0">
+                <button type="button" onClick={() => { setResettingUser(u); setNewPassword(''); }} className="btn btn-quiet">
+                  <KeyRound className="h-4 w-4" />
+                  Reset password
+                </button>
+                <button type="button" onClick={() => setRemovingUser(u)} className="btn btn-danger-quiet">
+                  <Trash2 className="h-4 w-4" />
+                  Remove
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
 
       <Modal
         open={!!resettingUser}
         onClose={() => { setResettingUser(null); setNewPassword(''); }}
-        title="Reset Password"
+        title="Reset password"
       >
         {resettingUser && (
           <div className="space-y-5">
-            <p className="text-sm text-ink-600">
-              Set a new password for <span className="font-semibold">{resettingUser.name}</span>. They'll need
+            <p className="text-sm">
+              Set a new password for <span className="font-medium">{resettingUser.name}</span>. They’ll need
               to use it the next time they sign in.
             </p>
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-ink-400">
-                New Password
+              <label htmlFor="new-password" className="field-label">
+                New password
               </label>
               <input
+                id="new-password"
                 type="password"
+                autoComplete="new-password"
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className={inputClass}
+                className="field"
                 autoFocus
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => { setResettingUser(null); setNewPassword(''); }}
-                className="rounded-pill border border-ink-200 bg-white px-5 py-2.5 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 onClick={handleResetPassword}
                 disabled={resetting || newPassword.length < 6}
-                className="rounded-pill bg-accent-charcoal px-5 py-2.5 text-sm font-medium text-white shadow-pill transition-all hover:bg-accent-dark disabled:opacity-40"
+                className="btn btn-primary"
               >
-                {resetting ? 'Saving...' : 'Set Password'}
+                {resetting ? 'Saving…' : 'Set password'}
               </button>
             </div>
           </div>
@@ -157,27 +143,27 @@ export function AdminUsersPage() {
       <Modal
         open={!!removingUser}
         onClose={() => setRemovingUser(null)}
-        title="Remove User"
+        title="Remove user"
       >
         {removingUser && (
           <div className="space-y-5">
-            <p className="text-sm text-ink-600">
-              <span className="font-semibold">{removingUser.name}</span> will lose access immediately. They
+            <p className="text-sm">
+              <span className="font-medium">{removingUser.name}</span> will lose access immediately. They
               can register again later with the invite code if needed.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setRemovingUser(null)}
-                className="rounded-pill border border-ink-200 bg-white px-5 py-2.5 text-sm font-medium text-ink-500 transition-colors hover:bg-ink-50"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRemove}
                 disabled={removing}
-                className="rounded-pill bg-status-danger px-5 py-2.5 text-sm font-medium text-white shadow-pill transition-all hover:opacity-90 disabled:opacity-40"
+                className="btn btn-danger"
               >
-                {removing ? 'Removing...' : 'Remove User'}
+                {removing ? 'Removing…' : 'Remove user'}
               </button>
             </div>
           </div>

@@ -9,9 +9,6 @@ interface StudentFormProps {
   submitLabel?: string;
 }
 
-const inputClass =
-  'mt-1.5 block w-full rounded-card-sm border border-ink-200 bg-ink-50/50 px-4 py-2.5 text-sm text-ink-800 shadow-sm placeholder:text-ink-300 focus:border-ink-400 focus:outline-none focus:ring-1 focus:ring-ink-400 transition-colors';
-
 export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' }: StudentFormProps) {
   const [form, setForm] = useState<StudentFormData>({
     english_name: initial?.english_name || '',
@@ -52,13 +49,13 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
-        <div className="rounded-card-sm bg-status-danger-soft px-4 py-3 text-sm text-status-danger">
+        <div role="alert" className="rounded-input bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="group_name" className="block text-sm font-medium text-ink-600">
+          <label htmlFor="group_name" className="field-label">
             Group
           </label>
           <select
@@ -66,7 +63,7 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
             required
             value={form.group_name}
             onChange={(e) => handleGroupChange(e.target.value as GroupName)}
-            className={inputClass}
+            className="field"
           >
             <option value="BY">BY</option>
             <option value="JDY">JDY</option>
@@ -74,7 +71,7 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
         </div>
         {form.group_name === 'BY' && (
           <div>
-            <label htmlFor="level" className="block text-sm font-medium text-ink-600">
+            <label htmlFor="level" className="field-label">
               Level
             </label>
             <select
@@ -82,9 +79,9 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
               required
               value={form.level}
               onChange={(e) => setForm({ ...form, level: e.target.value })}
-              className={inputClass}
+              className="field"
             >
-              <option value="">Select...</option>
+              <option value="">Select…</option>
               {BY_LEVELS.map((opt) => (
                 <option key={opt} value={opt}>
                   {opt}
@@ -96,8 +93,8 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="english_name" className="block text-sm font-medium text-ink-600">
-            English Name {form.group_name === 'JDY' && <span className="font-normal text-ink-300">(optional)</span>}
+          <label htmlFor="english_name" className="field-label">
+            English name {form.group_name === 'JDY' && <span className="font-normal text-muted">(optional)</span>}
           </label>
           <input
             id="english_name"
@@ -105,12 +102,12 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
             required={form.group_name === 'BY'}
             value={form.english_name}
             onChange={(e) => setForm({ ...form, english_name: e.target.value })}
-            className={inputClass}
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="chinese_name" className="block text-sm font-medium text-ink-600">
-            Chinese Name {form.group_name === 'BY' && <span className="font-normal text-ink-300">(optional)</span>}
+          <label htmlFor="chinese_name" className="field-label">
+            Chinese name {form.group_name === 'BY' && <span className="font-normal text-muted">(optional)</span>}
           </label>
           <input
             id="chinese_name"
@@ -118,14 +115,14 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
             required={form.group_name === 'JDY'}
             value={form.chinese_name}
             onChange={(e) => setForm({ ...form, chinese_name: e.target.value })}
-            className={inputClass}
+            className="field"
           />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {form.group_name === 'BY' && (
           <div>
-            <label htmlFor="age" className="block text-sm font-medium text-ink-600">
+            <label htmlFor="age" className="field-label">
               Age
             </label>
             <input
@@ -134,12 +131,12 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
               min={1}
               value={form.age}
               onChange={(e) => setForm({ ...form, age: e.target.value ? parseInt(e.target.value, 10) : '' })}
-              className={inputClass}
+              className="field"
             />
           </div>
         )}
         <div>
-          <label htmlFor="gender" className="block text-sm font-medium text-ink-600">
+          <label htmlFor="gender" className="field-label">
             Gender
           </label>
           <select
@@ -147,9 +144,9 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
             required
             value={form.gender}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
-            className={inputClass}
+            className="field"
           >
-            <option value="">Select...</option>
+            <option value="">Select…</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
             <option value="Other">Other</option>
@@ -158,33 +155,33 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="birthday" className="block text-sm font-medium text-ink-600">
-            Birthday <span className="font-normal text-ink-300">(optional)</span>
+          <label htmlFor="birthday" className="field-label">
+            Birthday <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="birthday"
             type="date"
             value={form.birthday}
             onChange={(e) => setForm({ ...form, birthday: e.target.value })}
-            className={inputClass}
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-ink-600">
-            Phone <span className="font-normal text-ink-300">(optional)</span>
+          <label htmlFor="phone" className="field-label">
+            Phone <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="phone"
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className={inputClass}
+            className="field"
             placeholder="+65 9123 4567"
           />
         </div>
       </div>
       <div>
-        <label htmlFor="description" className="block text-sm font-medium text-ink-600">
+        <label htmlFor="description" className="field-label">
           Description
         </label>
         <textarea
@@ -192,23 +189,23 @@ export function StudentForm({ initial, onSubmit, onCancel, submitLabel = 'Save' 
           rows={3}
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
-          className={inputClass}
+          className="field"
         />
       </div>
-      <div className="flex justify-end gap-3 pt-3">
+      <div className="flex justify-end gap-2 pt-2">
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-pill border border-ink-200 bg-white px-5 py-2.5 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-50"
+          className="btn btn-secondary"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-pill bg-accent-charcoal px-6 py-2.5 text-sm font-medium text-white shadow-pill transition-all hover:bg-accent-dark disabled:opacity-50"
+          className="btn btn-primary"
         >
-          {saving ? 'Saving...' : submitLabel}
+          {saving ? 'Saving…' : submitLabel}
         </button>
       </div>
     </form>
