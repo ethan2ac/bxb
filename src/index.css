@@ -1,6 +1,6 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 3/3, seed light-attendance-app-youth-94ca·368f7e4a·2026-12-18·r0) · redesign: full
  * nav: kept (sidebar, phone tab bar) · signature: the register, one tappable line per student · states: loading, empty, full, error as toast · dose: white
- * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
+ * axes: light/grotesk-sans/chromatic-blue · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, a roster could be any list; made the whole name line the control and kept the no-show flag as the only red on the screen */
 /* Hallmark · dropped /schedule, /reports/occurrence, /students back links and their handlers as separate copies · each now renders once from PageHeader, SessionList, RosterPanel or Modal */
 /* Hallmark · dismissed F4 · one filled primary; secondary, danger and the segmented key are a surface fill, a destructive confirm and a selection */

@@ -5,17 +5,17 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 ## System
 - Genre: modern-minimal
 - Shape: app screen (sidebar from 64rem, phone tab bar below it)
-- Theme: Dose, white ground, app scope
-- Axes: light/grotesk-sans/chromatic-green, posture: committed
+- Theme: Dose structure in ocean blue, cool white ground, app scope
+- Axes: light/grotesk-sans/chromatic-blue, posture: committed
 - Signature: the register. One line per student, the whole line is the control (`RosterPanel`)
 
 ## Tokens
 `src/tokens.css` is the source of truth; `tailwind.config.ts` only names its values. They are `var()` references, so opacity modifiers (`bg-ink/30`) do not work: add a named token.
 
 ## Colour has a job
-- Green: the one primary action, present or expected, progress
-- Mint (`accent-soft`): the current selection, today
-- Blue (`info`): excused, JDY
+- Blue: the one primary action, present or expected, progress
+- Pale blue (`accent-soft`): the current selection, today
+- Amber (`info`): excused, JDY
 - Red (`danger`): a no-show or a destructive action, nothing else. Absent is neutral
 - `paper-3`: neutral keys, tracks, avatars
 

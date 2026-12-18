@@ -93,17 +93,17 @@ export function RosterPanel({
                       <span className="min-w-0 flex-1">
                         <span className={`block font-medium leading-snug [word-break:keep-all] ${flagged ? 'text-danger' : 'text-ink'}`}>{name}</span>
                         <span className="flex flex-wrap gap-x-3 text-sm leading-snug text-muted">
+                          <span className={`font-medium ${WORD_STYLE[mark]}`}>{markLabels[mark]}</span>
                           {student.level && <span>{student.level}</span>}
                           {check_in_timestamp && <span>Checked in {formatTime(check_in_timestamp)}</span>}
                         </span>
                         {flagged && (
                           <span className="mt-0.5 flex items-center gap-1 text-sm font-medium leading-snug text-danger">
                             <AlertTriangle className="h-3.5 w-3.5 flex-none" />
-                            Said yes on Forecast, no-show
+                            Said yes, no-show
                           </span>
                         )}
                       </span>
-                      <span className={`flex-none px-1 text-sm font-medium ${WORD_STYLE[mark]}`}>{markLabels[mark]}</span>
                     </button>
                     {locked ? (
                       <Lock className="mx-2 h-4 w-4 flex-none text-muted" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function RosterPanel({
                             focusNext.current = student.id;
                             openReason(student.id);
                           }}
-                          className="btn btn-quiet underline decoration-edge underline-offset-4"
+                          className="btn btn-quiet px-1.5 underline decoration-edge underline-offset-4"
                           aria-label={`Add a reason for ${name}`}
                         >
                           Reason
