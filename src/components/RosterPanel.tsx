@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, X as XIcon, CalendarOff, AlertTriangle, Lock } from 'lucide-react';
 import { displayName } from '../utils/students';
 import { formatTime } from '../utils/dates';
@@ -56,6 +56,8 @@ export function RosterPanel({
   // it; one under every unmarked student hid most of the roster.
   const [reasonOpen, setReasonOpen] = useState<ReadonlySet<string>>(new Set());
   const openReason = (id: string) => setReasonOpen((prev) => new Set(prev).add(id));
+  // Set by a tap on "Reason" only, so a field that merely reappears never takes focus.
+  const focusNext = useRef<string | null>(null);
 
   return (
     <section className="min-w-0 flex-1">
@@ -110,7 +112,10 @@ export function RosterPanel({
                       !showReason && (
                         <button
                           type="button"
-                          onClick={() => openReason(student.id)}
+                          onClick={() => {
+                            focusNext.current = student.id;
+                            openReason(student.id);
+                          }}
                           className="btn btn-quiet underline decoration-edge underline-offset-4"
                           aria-label={`Add a reason for ${name}`}
                         >
@@ -124,7 +129,12 @@ export function RosterPanel({
                       <input
                         type="text"
                         name={`reason-${student.id}`}
-                        autoFocus={!notes}
+                        ref={(el) => {
+                          if (el && focusNext.current === student.id) {
+                            focusNext.current = null;
+                            el.focus();
+                          }
+                        }}
                         value={notes}
                         onFocus={() => openReason(student.id)}
                         onChange={(e) => onNotesChange(student.id, e.target.value)}

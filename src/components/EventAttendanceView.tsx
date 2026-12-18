@@ -62,6 +62,8 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
   const [statusFilter, setStatusFilter] = useState<AttendanceStatus | 'all'>('all');
   const [loading, setLoading] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [loadFailed, setLoadFailed] = useState(false);
+  const loadSeq = useRef(0);
   const notesSaveTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   // Ticks the clock so the no-show flag can turn itself on the moment the
@@ -72,16 +74,23 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
   }, []);
 
   const load = useCallback(async () => {
+    // The previous event's list must never be tappable under this event's name.
+    const seq = ++loadSeq.current;
+    setEvent(null);
+    setRoster([]);
+    notesSaveTimers.current = new Map();
+    setLoadFailed(false);
     setLoading(true);
     try {
       const eventData = await api.get<CalendarEvent>(`/api/events/${eventId}`);
-      setEvent(eventData);
-
       const [students, attendanceData, forecastData] = await Promise.all([
         api.get<Student[]>(`/api/events/${eventId}/roster`),
         api.get<{ event: CalendarEvent; records: EventAttendanceRecord[] }>(`/api/event-attendance?eventId=${eventId}`),
         api.get<{ event: CalendarEvent; records: Forecast[] }>(`/api/forecasts?eventId=${eventId}`),
       ]);
+
+      if (seq !== loadSeq.current) return;
+      setEvent(eventData);
 
       const recordMap = new Map<string, EventAttendanceRecord>();
       for (const r of attendanceData.records || []) {
@@ -101,25 +110,17 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
       );
       setForecasts(forecastData.records || []);
     } catch (e) {
+      if (seq !== loadSeq.current) return;
+      setLoadFailed(true);
       addToast(e instanceof Error ? e.message : 'Failed to load event', 'error');
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   }, [eventId, addToast]);
 
   useEffect(() => {
     load();
   }, [load]);
-
-  // Unmount cleanup only — in-flight debounced notes saves are intentionally
-  // left to fire even after navigating away, since the timeout closure holds
-  // its own entry snapshot and the request is harmless once it lands.
-  useEffect(() => {
-    const timers = notesSaveTimers.current;
-    return () => {
-      timers.forEach((t) => clearTimeout(t));
-    };
-  }, []);
 
   // Persists a single student's record immediately, independent of every
   // other row. This is what makes concurrent edits from different admins
@@ -149,6 +150,8 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
   );
 
   const cycleStatus = (studentId: string) => {
+    // This save carries the reason too; a waiting one would restore the old status.
+    clearTimeout(notesSaveTimers.current.get(studentId));
     setRoster((prev) => {
       const next = prev.map((entry): RosterEntry => {
         if (entry.student.id !== studentId) return entry;
@@ -175,7 +178,8 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
       const next = prev.map((r) => (r.student.id === studentId ? { ...r, notes: value } : r));
 
       // Debounced so we don't fire a request per keystroke — resets on every
-      // change and only saves once typing pauses.
+      // change and only saves once typing pauses. A waiting save still lands, on
+      // the event it was typed for, after switching events or leaving the page.
       const timers = notesSaveTimers.current;
       const existingTimer = timers.get(studentId);
       if (existingTimer) clearTimeout(existingTimer);
@@ -256,6 +260,16 @@ export function EventAttendanceView({ eventId, showHeader = true }: { eventId: s
       ? [jdyForecastStats]
       : [byForecastStats];
 
+  if (loadFailed) {
+    return (
+      <div className="flex items-center gap-4">
+        <p className="text-sm text-danger">This event didn’t load.</p>
+        <button type="button" onClick={load} className="btn btn-secondary">
+          Try again
+        </button>
+      </div>
+    );
+  }
   if (loading || !event) return <ListSkeleton />;
 
   // Once an event's date has passed, this view becomes read-only — corrections

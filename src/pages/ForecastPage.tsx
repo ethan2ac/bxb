@@ -44,7 +44,10 @@ export function ForecastPage() {
   const [statusFilter, setStatusFilter] = useState<ForecastExpectation | 'all'>('all');
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const loadSeq = useRef(0);
+  const unsaved = useRef<Map<string, RosterEntry>>(new Map());
+  const notesSaveTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   const upcomingEvents = (events || [])
     .filter((e) => e.event_date >= getTodayDateString())
@@ -62,6 +65,12 @@ export function ForecastPage() {
 
   const load = useCallback(async () => {
     if (!eventId || !selectedEvent) return;
+    // The previous event's list must never be tappable under this event's name.
+    const seq = ++loadSeq.current;
+    setRoster([]);
+    unsaved.current = new Map();
+    notesSaveTimers.current = new Map();
+    setLoadFailed(false);
     setLoading(true);
     setSaveStatus('idle');
     try {
@@ -69,6 +78,8 @@ export function ForecastPage() {
         api.get<Student[]>(`/api/events/${eventId}/roster`),
         api.get<{ event: CalendarEvent; records: Forecast[] }>(`/api/forecasts?eventId=${eventId}`),
       ]);
+
+      if (seq !== loadSeq.current) return;
 
       const recordMap = new Map<string, Forecast>();
       for (const r of forecastData.records || []) {
@@ -86,69 +97,68 @@ export function ForecastPage() {
         }),
       );
     } catch (e) {
+      if (seq !== loadSeq.current) return;
+      setLoadFailed(true);
       addToast(e instanceof Error ? e.message : 'Failed to load forecast', 'error');
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   }, [eventId, selectedEvent, addToast]);
 
   useEffect(() => {
     load();
-    // Switching events should never let a pending debounced save from the
-    // previous event's notes field land against the new one.
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
   }, [load]);
 
-  useEffect(() => {
-    return () => {
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    };
-  }, []);
-
-  const persistRoster = useCallback(
-    async (entries: RosterEntry[]) => {
-      if (!eventId) return;
-      setSaveStatus('saving');
-      try {
-        const records: ForecastEntry[] = entries.map((entry) => ({
-          student_id: entry.student.id,
-          expected: entry.expected,
-          notes: entry.notes || null,
-        }));
-        await api.post('/api/forecasts/save', { event_id: eventId, records });
-        setSaveStatus('saved');
-      } catch (e) {
-        setSaveStatus('error');
-        addToast(e instanceof Error ? e.message : 'Failed to save forecast', 'error');
-      }
-    },
-    [eventId, addToast],
-  );
+  // Sends only the students changed here, so two leaders on the same forecast
+  // never overwrite each other. A failed change stays in `unsaved` and goes out
+  // again with the next one.
+  const persistEntry = async (entry: RosterEntry, pending = unsaved.current) => {
+    if (!eventId) return;
+    pending.set(entry.student.id, entry);
+    const sent = [...pending.values()];
+    if (pending === unsaved.current) setSaveStatus('saving');
+    try {
+      const records: ForecastEntry[] = sent.map((e) => ({
+        student_id: e.student.id,
+        expected: e.expected,
+        notes: e.notes || null,
+      }));
+      await api.post('/api/forecasts/save', { event_id: eventId, records });
+      sent.forEach((e) => pending.get(e.student.id) === e && pending.delete(e.student.id));
+      if (pending === unsaved.current && pending.size === 0) setSaveStatus('saved');
+    } catch (e) {
+      if (pending === unsaved.current) setSaveStatus('error');
+      addToast(e instanceof Error ? e.message : 'Failed to save forecast', 'error');
+    }
+  };
 
   // Cycles each student through: not expected -> expected -> excused -> not expected,
   // saving immediately since a click is already a deliberate, discrete action.
   const cycleExpected = (studentId: string) => {
-    setRoster((prev) => {
-      const next = prev.map((entry) => {
-        if (entry.student.id !== studentId) return entry;
-        const nextExpected: ForecastExpectation =
-          entry.expected === 'no' ? 'yes' : entry.expected === 'yes' ? 'excused' : 'no';
-        return { ...entry, expected: nextExpected };
-      });
-      persistRoster(next);
-      return next;
-    });
+    const entry = roster.find((r) => r.student.id === studentId);
+    if (!entry) return;
+    const updated: RosterEntry = {
+      ...entry,
+      expected: entry.expected === 'no' ? 'yes' : entry.expected === 'yes' ? 'excused' : 'no',
+    };
+    // This save carries the reason too; a waiting one would restore the old mark.
+    clearTimeout(notesSaveTimers.current.get(studentId));
+    setRoster((prev) => prev.map((r) => (r.student.id === studentId ? updated : r)));
+    persistEntry(updated);
   };
 
   // Notes are free text, so saves are debounced until typing pauses instead
-  // of firing on every keystroke.
+  // of firing on every keystroke. A waiting save still lands, on the event it
+  // was typed for, after switching events or leaving the page.
   const handleNotesChange = (studentId: string, value: string) => {
-    setRoster((prev) => {
-      const next = prev.map((r) => (r.student.id === studentId ? { ...r, notes: value } : r));
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-      saveTimeoutRef.current = setTimeout(() => persistRoster(next), 600);
-      return next;
-    });
+    const entry = roster.find((r) => r.student.id === studentId);
+    if (!entry) return;
+    const updated = { ...entry, notes: value };
+    setRoster((prev) => prev.map((r) => (r.student.id === studentId ? updated : r)));
+    const timers = notesSaveTimers.current;
+    const pending = unsaved.current;
+    clearTimeout(timers.get(studentId));
+    timers.set(studentId, setTimeout(() => persistEntry(updated, pending), 600));
   };
 
   const sortRoster = (entries: RosterEntry[]) =>
@@ -213,7 +223,16 @@ export function ForecastPage() {
 
       {loading && <ListSkeleton />}
 
-      {eventId && !loading && (
+      {loadFailed && (
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-danger">This forecast didn’t load.</p>
+          <button type="button" onClick={load} className="btn btn-secondary">
+            Try again
+          </button>
+        </div>
+      )}
+
+      {eventId && !loading && !loadFailed && (
         <div className="flex flex-col gap-2 xl:flex-row xl:items-start xl:gap-8">
           <RosterSummary
             headline={[
