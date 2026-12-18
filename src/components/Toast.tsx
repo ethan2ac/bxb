@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
 import { useUiStore } from '../store/ui';
 
@@ -18,7 +19,8 @@ export function ToastContainer() {
 
   if (toasts.length === 0) return null;
 
-  return (
+  // On document.body so it still reads out and can be dismissed over a pop-up.
+  return createPortal(
     // Above the phone tab bar on mobile; bottom-right on desktop.
     <div className="fixed inset-x-4 bottom-24 z-toast flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-6 lg:right-6 lg:items-end">
       {toasts.map((toast) => {
@@ -37,6 +39,7 @@ export function ToastContainer() {
           </div>
         );
       })}
-    </div>
+    </div>,
+    document.body,
   );
 }

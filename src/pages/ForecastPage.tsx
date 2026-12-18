@@ -243,7 +243,7 @@ export function ForecastPage() {
             <div>
               <h3>Expected headcount</h3>
               <p className="mt-2 text-sm text-muted">
-                <span className="block text-3xl font-medium proportional-nums text-accent">{expectedCount}</span>
+                <span className="block text-3xl font-medium text-accent">{expectedCount}</span>
                 of {roster.length} enrolled
               </p>
             </div>

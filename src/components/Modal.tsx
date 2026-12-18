@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useModalFocus } from '../hooks/useModalFocus';
 
 interface ModalProps {
   open: boolean;
@@ -12,6 +13,8 @@ interface ModalProps {
 export function Modal({ open, onClose, title, children }: ModalProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, panelRef);
 
   useEffect(() => {
     if (!open) return;
@@ -33,10 +36,12 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
     <div className="fixed inset-0 z-modal flex items-end justify-center sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-scrim" onClick={onClose} aria-hidden="true" />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-card bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-overlay sm:rounded-card sm:p-6"
+        className="relative max-h-[92dvh] outline-none w-full max-w-lg overflow-y-auto rounded-t-card bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-overlay sm:rounded-card sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
           <h2>{title}</h2>

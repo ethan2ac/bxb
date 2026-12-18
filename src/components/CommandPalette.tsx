@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Search, User } from 'lucide-react';
 import { api } from '../lib/api';
+import { useModalFocus } from '../hooks/useModalFocus';
 import { displayName } from '../utils/students';
 import type { Student } from '../types';
 import type { NavEntry } from './navigation';
@@ -32,6 +33,7 @@ export function CommandPalette({ open, onClose, pages }: CommandPaletteProps) {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, inputRef);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const [students, setStudents] = useState<Student[] | null>(null);

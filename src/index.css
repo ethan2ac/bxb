@@ -12,10 +12,6 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    /* Every count on screen changes live; tabular figures stop neighbours shifting. */
-    font-variant-numeric: tabular-nums;
-  }
   /* A Chinese name never splits across lines; it wraps at the slash or space. */
   h1, h2 { word-break: keep-all; }
   /* Phones zoom the page when a focused field is under 16px. */

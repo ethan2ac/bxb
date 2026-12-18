@@ -12,6 +12,8 @@ export default {
         display: 'var(--font-display)',
       },
       fontSize: {
+        xs: ['var(--text-xs)', '1.35'],
+        sm: ['var(--text-sm)', '1.45'],
         lg: ['var(--text-lg)', '1.35'],
         xl: ['var(--text-xl)', '1.2'],
         '2xl': ['var(--text-2xl)', '1.1'],

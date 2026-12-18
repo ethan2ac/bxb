@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useModalFocus } from '../hooks/useModalFocus';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { differenceInCalendarDays, format, parse } from 'date-fns';
 import { formatTimeOfDay, getTodayDateString } from '../utils/dates';
@@ -55,6 +56,8 @@ export function EventPicker({ events, selectedId, onSelect }: EventPickerProps) 
   const prev = index > 0 ? events[index - 1] : null;
   const next = index >= 0 && index < events.length - 1 ? events[index + 1] : null;
   const canChoose = events.length > 1;
+
+  useModalFocus(open, selectedRef);
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;

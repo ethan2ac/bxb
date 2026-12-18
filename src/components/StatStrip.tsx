@@ -23,7 +23,7 @@ export function StatStrip({ cells }: { cells: StatCell[] }) {
           }`}
         >
           <dt className="mt-1 text-sm text-muted">{cell.label}</dt>
-          <dd className={`text-3xl font-medium proportional-nums tracking-tight ${cell.accent ? 'text-accent' : 'text-ink'}`}>
+          <dd className={`text-3xl font-medium tracking-tight ${cell.accent ? 'text-accent' : 'text-ink'}`}>
             {cell.value}
           </dd>
         </div>

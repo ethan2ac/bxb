@@ -1,7 +1,18 @@
+/* Chinese characters fill about 25% more height than the Latin capitals beside
+   them, so they are drawn smaller. Uses the device's own Chinese font; a device
+   with none of these names just shows its default at full size. */
+@font-face {
+  font-family: "Han"; font-weight: 400 500; size-adjust: 92%; unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-3FFFF;
+  src: local("PingFangSC-Regular"), local("PingFang SC Regular"), local("PingFang SC"), local("Microsoft YaHei"), local("NotoSansCJKsc-Regular"), local("Noto Sans CJK SC Regular"), local("Noto Sans CJK SC");
+}
+@font-face {
+  font-family: "Han"; font-weight: 700; size-adjust: 92%; unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-3FFFF;
+  src: local("PingFangSC-Semibold"), local("PingFang SC Semibold"), local("Microsoft YaHei Bold"), local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"), local("PingFang SC"), local("Microsoft YaHei");
+}
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
@@ -16,7 +27,7 @@
   --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
   --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270); --p-sun: oklch(84% 0.048 322);
   --light: oklch(99.4% 0.016 84); --glint: oklch(100% 0 0);
-  --font-display: "Schibsted Grotesk", ui-sans-serif, sans-serif; --font-body: "Instrument Sans", ui-sans-serif, sans-serif;
+  --font-display: "Schibsted Grotesk", "Han", ui-sans-serif, sans-serif; --font-body: "Instrument Sans", "Han", ui-sans-serif, sans-serif;
   --font-outlier: "DM Mono", ui-monospace, monospace;
   --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(30% 0.03 250 / 0.08), 0 24px 48px -24px oklch(40% 0.08 250 / 0.35);

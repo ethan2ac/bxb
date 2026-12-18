@@ -91,8 +91,8 @@ export function RosterPanel({
                         <Icon className="h-[18px] w-[18px]" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block font-medium leading-snug [word-break:keep-all] ${flagged ? 'text-danger' : 'text-ink'}`}>{name}</span>
-                        <span className="flex flex-wrap gap-x-3 text-sm leading-snug text-muted">
+                        <span className={`block text-[1.0625rem] font-medium leading-snug [word-break:keep-all] ${flagged ? 'text-danger' : 'text-ink'}`}>{name}</span>
+                        <span className="flex flex-wrap gap-x-2 text-sm leading-snug text-muted">
                           <span className={`font-medium ${WORD_STYLE[mark]}`}>{markLabels[mark]}</span>
                           {student.level && <span>{student.level}</span>}
                           {check_in_timestamp && <span>Checked in {formatTime(check_in_timestamp)}</span>}

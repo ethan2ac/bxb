@@ -79,7 +79,7 @@ export function DashboardPage() {
               <span>{formatDate(latestWeek.occurrence_date)}</span>
             </p>
             <p className="mb-4 mt-4 text-sm text-muted">
-              <span className="text-3xl font-medium proportional-nums text-ink">
+              <span className="text-3xl font-medium text-ink">
                 {latestWeek.present}/{latestWeek.enrolled}
               </span>{' '}
               attended
