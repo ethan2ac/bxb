@@ -20,10 +20,10 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - `paper-3`: neutral keys, tracks, avatars
 
 ## Type
-Schibsted Grotesk 700 for headings only; Instrument Sans 400 and 500 for everything else. Sentence case, no tracked capitals, no eyebrows, no middle-dot joins.
+Inter throughout: 600 for headings, 500 for names and labels, 400 for the rest. Sentence case, no tracked capitals, no eyebrows, no middle-dot joins.
 
 ## Controls
-- `btn` + `btn-primary | btn-secondary | btn-quiet | btn-danger | btn-danger-quiet | btn-icon`: 40px, 44px on touch, 10px radius
+- `btn` + `btn-primary | btn-secondary | btn-quiet | btn-danger | btn-danger-quiet | btn-icon`: 40px, 44px on touch, 7px radius, flat (no raised edge)
 - `field`, `field-label`, `field-hint` · `segmented` picks a view · `chip` filters a list
 - `panel` + `rows` is the one container; never a panel inside a panel
 

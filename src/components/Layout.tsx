@@ -26,7 +26,7 @@ function SidebarLink({ item }: { item: NavEntry }) {
       end={item.end}
       className={({ isActive }) =>
         `flex min-h-9 items-center gap-3 rounded-input px-3 text-sm font-medium transition-colors ${
-          isActive ? 'bg-accent-soft text-ink' : 'text-muted hover:bg-paper-3 hover:text-ink'
+          isActive ? 'bg-accent-soft text-accent-deep' : 'text-muted hover:bg-paper-3 hover:text-ink'
         }`
       }
     >
@@ -38,7 +38,7 @@ function SidebarLink({ item }: { item: NavEntry }) {
 
 function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <Link to="/" aria-label="PYB Attendance, home" className={`font-display font-bold tracking-tight text-ink ${className}`}>
+    <Link to="/" aria-label="PYB Attendance, home" className={`font-display font-semibold tracking-tight text-ink ${className}`}>
       PYB Attendance
     </Link>
   );
@@ -53,7 +53,7 @@ function UserAvatar({ name }: { name: string | undefined }) {
 }
 
 const tabClass = (active: boolean) =>
-  `flex flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? 'text-ink' : 'text-muted'}`;
+  `flex flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? 'text-accent' : 'text-muted'}`;
 
 export function Layout() {
   const { user, logout } = useAuthStore();
@@ -158,18 +158,14 @@ export function Layout() {
         <div className="grid h-16 grid-cols-5">
           {mobileTabs.map((tab) => (
             <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => tabClass(isActive)}>
-              {({ isActive }) => (
-                <>
-                  <span className={`flex h-7 w-12 items-center justify-center rounded-pill ${isActive ? 'bg-accent-soft' : ''}`}>
-                    <tab.icon className="h-5 w-5" />
-                  </span>
-                  {tab.label}
-                </>
-              )}
+              <span className="flex h-7 w-12 items-center justify-center">
+                <tab.icon className="h-5 w-5" />
+              </span>
+              {tab.label}
             </NavLink>
           ))}
           <button type="button" onClick={() => setMoreOpen(true)} className={tabClass(moreActive)}>
-            <span className={`flex h-7 w-12 items-center justify-center rounded-pill ${moreActive ? 'bg-accent-soft' : ''}`}>
+            <span className="flex h-7 w-12 items-center justify-center">
               <MoreHorizontal className="h-5 w-5" />
             </span>
             More

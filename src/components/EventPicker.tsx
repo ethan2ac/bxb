@@ -113,7 +113,7 @@ export function EventPicker({ events, selectedId, onSelect }: EventPickerProps) 
         <DateTile date={selected.event_date} highlight={selected.event_date === today} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate font-medium text-ink">{selected.name}</span>
+            <span className="min-w-0 font-medium leading-snug text-ink">{selected.name}</span>
             {canChoose && (
               <ChevronDown
                 className={`h-4 w-4 flex-none text-muted transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}

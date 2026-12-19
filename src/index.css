@@ -25,12 +25,11 @@
     display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
     min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-input);
     font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
-    transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    transition: background-color var(--dur-micro) var(--ease-out);
   }
-  .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 2px 0 var(--color-accent-deep); }
-  .btn-secondary { background: var(--color-surface); color: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--color-rule), 0 2px 0 var(--color-rule); }
+  .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--color-rule); }
   .btn-quiet { padding: 0 var(--space-sm); color: var(--color-muted); }
   .btn-danger { background: var(--color-error); color: var(--color-accent-ink); }
   .btn-danger-quiet { padding: 0 var(--space-sm); color: var(--color-error); }
@@ -61,12 +60,12 @@
 
   /* Pick one of a few views. */
   .segmented { display: inline-flex; flex: none; padding: var(--space-2xs); border-radius: var(--radius-input); background: var(--color-paper-3); }
-  .segmented button { min-height: 34px; padding: 0 var(--space-sm); border-radius: 7px; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+  .segmented button { min-height: 34px; padding: 0 var(--space-sm); border-radius: 5px; font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
   .segmented button[aria-pressed='true'] { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-key); }
 
   /* Filter a list. */
-  .chip { display: inline-flex; flex: none; align-items: center; gap: var(--space-xs); min-height: 34px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-rule); background: var(--color-surface); }
-  .chip[aria-pressed='true'] { background: var(--color-accent-soft); color: var(--color-ink); box-shadow: none; }
+  .chip { display: inline-flex; flex: none; align-items: center; gap: var(--space-xs); min-height: 34px; padding: 0 var(--space-sm); border-radius: var(--radius-input); font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-rule); background: var(--color-surface); }
+  .chip[aria-pressed='true'] { background: var(--color-accent-soft); color: var(--color-accent-deep); box-shadow: inset 0 0 0 1px var(--color-accent); }
 
   @media (pointer: coarse) {
     .btn, .field { min-height: 44px; }

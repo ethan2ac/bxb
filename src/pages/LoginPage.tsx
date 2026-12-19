@@ -42,7 +42,7 @@ export function LoginPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center px-5 py-10">
       <main className="w-full max-w-sm">
-        <p className="font-display text-lg font-bold tracking-tight">PYB Attendance</p>
+        <p className="font-display text-lg font-semibold tracking-tight">PYB Attendance</p>
         <h1 className="mt-8">{mode === 'register' ? 'Create account' : 'Welcome back'}</h1>
         <p className="mb-6 mt-2 text-muted">
           {mode === 'register' ? 'Use the invite code from your team owner.' : 'Sign in to manage your program.'}

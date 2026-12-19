@@ -149,7 +149,7 @@ function Action({
     <Link
       to={to}
       className={`flex flex-col gap-2 rounded-card p-4 sm:flex-row sm:gap-3 transition-colors ${
-        primary ? 'bg-accent text-accent-ink hover:bg-accent-deep' : 'bg-paper-3 text-ink hover:bg-accent-soft'
+        primary ? 'border border-accent bg-accent text-accent-ink hover:bg-accent-deep' : 'border border-rule bg-surface text-ink hover:bg-paper-3'
       }`}
     >
       <Icon className="mt-0.5 h-5 w-5 flex-none" />

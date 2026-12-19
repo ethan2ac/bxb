@@ -12,24 +12,24 @@
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(98% 0.005 240); --color-paper-2: oklch(96.3% 0.013 240); --color-paper-3: oklch(93.8% 0.012 240);
+  --color-paper: oklch(98% 0.005 240); --color-paper-2: oklch(96.3% 0.013 240); --color-paper-3: oklch(94.8% 0.006 245);
   --color-ink: oklch(22% 0.03 250); --color-ink-2: oklch(33% 0.03 250); --color-muted: oklch(49% 0.025 250);
   --color-rule: oklch(88% 0.014 245);
-  --color-accent: oklch(48% 0.13 248); --color-accent-deep: oklch(40% 0.11 250); --color-accent-soft: oklch(89% 0.055 240); --color-accent-ink: oklch(99% 0.005 240);
+  --color-accent: oklch(48% 0.13 248); --color-accent-deep: oklch(40% 0.11 250); --color-accent-soft: oklch(93.5% 0.035 245); --color-accent-ink: oklch(99% 0.005 240);
   --color-focus: oklch(45% 0.14 248);
   --p-mon: oklch(85% 0.052 22); --p-tue: oklch(87.5% 0.058 64); --p-wed: oklch(91.5% 0.064 98); --p-thu: oklch(86.5% 0.075 160);
   --p-fri: oklch(87% 0.048 210); --p-sat: oklch(84% 0.045 270); --p-sun: oklch(84% 0.048 322);
   --light: oklch(99.4% 0.016 84); --glint: oklch(100% 0 0);
-  --font-display: "Schibsted Grotesk", "Han", ui-sans-serif, sans-serif; --font-body: "Instrument Sans", "Han", ui-sans-serif, sans-serif;
+  --font-display: "Inter", "Han", ui-sans-serif, sans-serif; --font-body: "Inter", "Han", ui-sans-serif, sans-serif;
   --font-outlier: "DM Mono", ui-monospace, monospace;
-  --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
+  --radius-card: 10px; --radius-input: 7px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(30% 0.03 250 / 0.08), 0 24px 48px -24px oklch(40% 0.08 250 / 0.35);
   --shadow-lift: 0 1px 1px oklch(30% 0.03 250 / 0.10), 8px 18px 28px -14px oklch(36% 0.06 250 / 0.32), 18px 40px 60px -30px oklch(40% 0.08 250 / 0.30);
   /* App roles on top of Dose: the sheet a register is printed on, a 3:1 field
@@ -37,5 +37,5 @@
   --color-surface: oklch(99.7% 0.002 240); --color-edge: oklch(62% 0.025 250); --color-scrim: oklch(22% 0.03 250 / 0.4);
   --color-info: oklch(48% 0.1 65); --color-info-soft: oklch(95% 0.035 80); --color-error-deep: oklch(45% 0.17 27); --color-error-soft: oklch(95.5% 0.022 27);
   --shadow-key: 0 1px 2px oklch(30% 0.03 250 / 0.14); --shadow-overlay: 0 24px 64px -16px oklch(30% 0.03 250 / 0.35);
-  --tracking-display: -0.03em; --display-weight: 700;
+  --tracking-display: -0.02em; --display-weight: 600;
 }
